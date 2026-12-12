@@ -1,0 +1,18 @@
+BEGIN;
+ALTER TABLE "AspNetUsers" ADD COLUMN "Title" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "FullNameEnglish" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "Gender" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "Nationality" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "Ethnicity" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "Religion" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "NationalId" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "TaxId" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "MaritalStatus" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "Domicile" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "MotorcycleLicenseNumber" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "MotorcycleLicenseExpiry" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "CarLicenseNumber" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "CarLicenseExpiry" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "MedicalConditions" text NOT NULL DEFAULT '';
+ALTER TABLE "AspNetUsers" ADD COLUMN "ChildrenCount" integer NULL;
+COMMIT;

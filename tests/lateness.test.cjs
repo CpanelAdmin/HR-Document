@@ -1,0 +1,13 @@
+const fs=require('fs'),assert=require('node:assert/strict');
+(async()=>{const c=JSON.parse(fs.readFileSync('.local/development.json','utf8').replace(/^\uFEFF/,'')),base='http://127.0.0.1:5087/api';const login=await fetch(base+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-Docflow-Request':'1'},body:JSON.stringify({employeeId:'ADMIN',password:c.AdminPassword})});assert.equal(login.status,200);const headers={'Content-Type':'application/json','X-Docflow-Request':'1',Cookie:login.headers.get('set-cookie').split(';')[0]};async function req(path,body){const r=await fetch(base+path,{method:body?'POST':'GET',headers,...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,data:await r.json()};}
+const rows=JSON.parse(fs.readFileSync('samples/lateness/sample-rows.json','utf8'));const input={month:'2099-12',fileName:'automated-lateness-test.xlsx',expectedVersion:0,rows};const current=await req('/lateness');assert.equal(current.status,200);assert(!current.data.imports.some(x=>x.month===input.month),'Test month already exists; do not overwrite');
+let r=await req('/lateness/preview',{...input,rows:[rows[0],rows[0],{employeeCode:'NO-SUCH-EMPLOYEE',lateCount:-1,lateMinutes:0}]});assert(r.data.errors.length>=2);
+r=await req('/lateness/import',{...input,rows:[{...rows[0],lateCount:1,lateMinutes:0}]});assert.equal(r.status,400);
+r=await req('/lateness/preview',input);assert.equal(r.data.errors.length,0);assert.equal(r.data.rows.length,11);
+r=await req('/lateness/import',input);assert.equal(r.status,200,JSON.stringify(r.data));
+r=await req('/lateness/import',input);assert.equal(r.status,409);
+r=await req('/lateness/import',{...input,expectedVersion:1,rows:[{...rows[0],lateCount:2,lateMinutes:70}]});assert.equal(r.status,200,JSON.stringify(r.data));
+r=await req('/lateness?month=2099-12');assert.equal(r.data.rows.length,1);assert.equal(r.data.rows[0].lateMinutes,70);assert.equal(r.data.imports.find(x=>x.month==='2099-12').version,2);
+const unauth=await fetch(base+'/lateness');assert.equal(unauth.status,401);console.log('PASS: preview validation, unknown/duplicate employee, invalid minutes, atomic import, duplicate rejection, replacement without accumulation, unauthenticated denial');
+const seed={...input,month:'2026-11',fileName:'lateness-example.xlsx'};if(!current.data.imports.some(x=>x.month===seed.month)){r=await req('/lateness/import',seed);assert.equal(r.status,200,JSON.stringify(r.data));console.log('Seeded November 2026: 11 sample employees');}else console.log('Existing November data retained');
+})().catch(e=>{console.error(e);process.exitCode=1});

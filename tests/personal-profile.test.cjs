@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+async function req(path,body,cookie,method){return fetch('http://127.0.0.1:5087/api'+path,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json','X-Docflow-Request':'1',...(cookie?{Cookie:cookie}:{})},...(body?{body:JSON.stringify(body)}:{})});}
+(async()=>{
+const stamp=Date.now();const account={employeeId:'PROFILE-'+stamp,email:'profile.'+stamp+'@docflow.local',password:'1',name:'พนักงาน ข้อมูลสมมติ',title:'นาย',fullNameEnglish:'Sample Employee',gender:'ชาย',birth:'2000-12-31',nationality:'ไทย',ethnicity:'ไทย',religion:'ไม่ระบุ',nationalId:'0000000000000',taxId:'0000000000000',maritalStatus:'โสด',childrenCount:0,address:'ที่อยู่ปัจจุบันสมมติ',domicile:'ภูมิลำเนาสมมติ',motorcycleLicenseNumber:'TEST-MOTO',motorcycleLicenseExpiry:'2027-01-01',carLicenseNumber:'TEST-CAR',carLicenseExpiry:'2028-01-01',medicalConditions:'ข้อมูลสุขภาพสมมติ',department:'งานบุคคล'};
+assert.equal((await req('/auth/register',account)).status,201);const login=await req('/auth/login',{employeeId:account.employeeId,password:'1'});assert.equal(login.status,200);const profile=await login.json(),cookie=login.headers.get('set-cookie').split(';')[0];const route='/employees/'+profile.id;
+for(const key of Object.keys(account).filter(k=>k!=='password'))assert.equal(profile[key],account[key]);
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const [y,m,d]=today.split('-').map(Number);assert.equal(profile.age,y-2000-((m<12||(m===12&&d<31))?1:0));
+for(const invalid of [{childrenCount:-1},{childrenCount:1.5},{birth:'2099-01-01'},{birth:'2026-02-30'},{nationalId:'123'},{taxId:'ABCDEFGHIJKLM'},{carLicenseExpiry:'2026-02-30'}])assert.equal((await req(route,{...profile,...invalid},cookie,'PUT')).status,400);
+const update={...profile,childrenCount:2,medicalConditions:'ข้อมูลสุขภาพสมมติที่แก้ไข',domicile:'ภูมิลำเนาสมมติที่แก้ไข'};assert.equal((await req(route,update,cookie,'PUT')).status,200);
+const current=await (await req('/auth/me',null,cookie)).json();assert.equal(current.childrenCount,2);assert.equal(current.medicalConditions,update.medicalConditions);assert.equal(current.nationalId,'0000000000000');
+const history=await (await req(route+'/activity',null,cookie)).json();const changes=JSON.parse(history.find(r=>r.action==='update').changes);assert(changes.some(c=>c.field==='ChildrenCount'&&c.oldValue===0&&c.newValue===2));assert(changes.some(c=>c.field==='MedicalConditions'));
+assert.equal((await req('/employees',null,cookie)).status,403);assert.equal((await req(route+'/activity')).status,401);
+console.log('PASS: personal field persistence, computed age, leading-zero IDs, zero children, validation, edit history and access restrictions.');
+})().catch(e=>{console.error(e);process.exitCode=1});

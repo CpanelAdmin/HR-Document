@@ -1,0 +1,6 @@
+<main class="page">
+
+<div class="page-head"><div><h2>ประวัติการทำงาน</h2>@if(employee){<p class="muted">{{employee.employeeId}} · {{employee.name}}</p>}</div>@if(employee){<a class="button primary" [routerLink]="['/app/employees',employee.id,'employment-change']">+ บันทึกการเปลี่ยนแปลง</a>}</div>
+@if(error){<p class="alert" role="alert">{{error}}</p>}@if(loading){<p class="loading">กำลังโหลดข้อมูล…</p>}
+@if(employee){<section class="panel"><h3>ข้อมูลการทำงานปัจจุบัน</h3><div class="employment-summary"><div><small>แผนก</small><strong>{{employee.department||'ยังไม่ระบุ'}}</strong></div><div><small>ตำแหน่ง</small><strong>{{employee.position||'ยังไม่ระบุ'}}</strong></div><div><small>เงินเดือน (บาท/เดือน)</small><strong>{{employee.salary===null?'ยังไม่ระบุ':(employee.salary|number:'1.2-2')}}</strong></div></div></section><app-employment-history [employeeId]="employee.id" [detailed]="true" />}
+</main>

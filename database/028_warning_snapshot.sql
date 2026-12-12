@@ -1,0 +1,3 @@
+BEGIN;
+ALTER TABLE "IssuedDocument" ADD COLUMN IF NOT EXISTS "WarningJson" text NOT NULL DEFAULT '';
+COMMIT;

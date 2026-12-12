@@ -1,0 +1,11 @@
+<div class="grid"><label>ตั้งแต่วันที่ *<input type="date" [(ngModel)]="values['custom:periodFrom']" (ngModelChange)="calculate()" [disabled]="disabled" [attr.aria-invalid]="showErrors&&!values['custom:periodFrom']"></label><label>ถึงวันที่ *<input type="date" [(ngModel)]="values['custom:periodTo']" [min]="values['custom:periodFrom']" (ngModelChange)="calculate()" [disabled]="disabled" [attr.aria-invalid]="showErrors&&!validDates"></label></div>
+@if(values['custom:periodFrom']&&values['custom:periodTo']&&!validDates){<p class="field-error">วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น</p>}
+<div class="grid reviewers">@for(control of reviewers;track $index){<app-autocomplete [label]="'ชื่อผู้ประเมินคนที่ '+($index+1)" [control]="control" [options]="reviewerOptions" [clearable]="true"/>}</div>
+<h3>คะแนนหักตามช่วงประเมิน</h3>
+@if(loading){<p>กำลังโหลดสถิติจากระบบ…</p>}@if(error){<p class="field-error">{{error}}</p><button type="button" (click)="load()">ลองใหม่</button>}
+<div class="grid"><label>ลากิจ / ลาป่วย (วัน)<input [value]="validDates&&!loading&&!error?leaveDays:''" disabled><small>ครบ 3 วัน หัก 1 คะแนน · นับรายวันรวมครึ่งวัน</small></label><label>คะแนนหักการลา<input [value]="values['custom:leaveDeduction']??''" disabled></label>
+<label>ขาดงาน (ครั้ง)<input type="number" min="0" step="1" [(ngModel)]="values['custom:absenceCount']" (ngModelChange)="calculate()" [disabled]="disabled" placeholder="ยังไม่มีข้อมูลขาดงานในระบบ"><small>ครั้งละ 5 คะแนน</small></label><label>คะแนนหักขาดงาน<input [value]="values['custom:absenceDeduction']??''" disabled></label>
+<label>เตือนด้วยวาจา {{verbalCount}} ครั้ง<input [value]="values['custom:verbalDeduction']??''" disabled><small>ครั้งละ 5 คะแนน</small></label><label>เตือนเป็นหนังสือ {{writtenCount}} ครั้ง<input [value]="values['custom:writtenDeduction']??''" disabled><small>ครั้งละ 10 คะแนน · ไม่นับรายการยกเลิกและการพิมพ์ซ้ำ</small></label>
+<label>รวมคะแนนหัก (ยังไม่รวมมาสาย)<input [value]="values['custom:deductionTotal']??''" disabled placeholder="รอข้อมูลครบ"></label></div>
+<p class="muted">การลาและใบเตือนดึงจากข้อมูลที่บันทึกในระบบ · ยังไม่รวมคะแนนมาสาย</p>
+<app-custom-field-inputs [fields]="remaining" [values]="values" [disabled]="disabled" [showErrors]="showErrors"/>

@@ -1,0 +1,15 @@
+<app-auth-layout [register]="true">    @if(success){
+      <div class="success-icon">✓</div><span class="eyebrow teal">พร้อมเริ่มต้นแล้ว</span><h2>สมัครสมาชิกสำเร็จ</h2><p class="muted">เข้าสู่ระบบด้วยรหัสพนักงาน {{form.controls.employeeId.value}}</p><a class="button primary block" routerLink="/login">ไปหน้าเข้าสู่ระบบ</a>
+    } @else {
+      <span class="eyebrow teal">START WITH HR DOCUMENT</span><h2>สร้างบัญชีของคุณ</h2><p class="muted auth-intro">สมัครด้วยรหัสพนักงานและอีเมล ข้อมูลส่วนตัวเพิ่มเติมกรอกภายหลังได้</p>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label>รหัสพนักงาน <b class="required">*</b><input formControlName="employeeId" autocomplete="username" maxlength="50" placeholder="กรอกรหัสพนักงาน" [attr.aria-invalid]="invalid('employeeId')"></label>@if(invalid('employeeId')){<small class="field-error">กรุณากรอกรหัสพนักงาน ไม่เกิน 50 ตัวอักษร</small>}
+          <label>อีเมล <b class="required">*</b><input type="email" formControlName="email" autocomplete="email" placeholder="name&#64;company.com" (blur)="checkEmail()" (input)="resetEmailCheck()" [attr.aria-invalid]="invalid('email')||emailTaken" aria-describedby="email-feedback"></label><div id="email-feedback" aria-live="polite">@if(invalid('email')){<small class="field-error">กรุณากรอกอีเมลให้ถูกต้อง</small>}@else if(emailTaken){<small class="field-error">อีเมลนี้ถูกใช้แล้ว <a routerLink="/login">เข้าสู่ระบบ</a> หรือใช้อีเมลอื่น</small>}@else if(emailChecking){<small>กำลังตรวจสอบอีเมล…</small>}@else if(emailCheckError){<small class="field-error">{{emailCheckError}}</small>}</div>
+          <label>รหัสผ่าน <b class="required">*</b><div class="password-field"><input formControlName="password" [type]="showPassword?'text':'password'" autocomplete="new-password" placeholder="สร้างรหัสผ่าน"><button type="button" (click)="showPassword=!showPassword">{{showPassword?'ซ่อน':'แสดง'}}</button></div></label>@if(invalid('password')){<small class="field-error">{{form.controls.password.hasError('required')?'กรุณากรอกรหัสผ่าน':'รหัสผ่านต้องไม่เกิน 128 ตัว'}}</small>}
+          <label>ยืนยันรหัสผ่าน <b class="required">*</b><input formControlName="confirm" [type]="showPassword?'text':'password'" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง"></label>
+
+        @if(error){<div class="alert" role="alert">{{error}}</div>}
+        <div class="form-actions"><button class="primary" [disabled]="busy||emailChecking||emailTaken">{{busy?'กำลังสมัครสมาชิก…':emailChecking?'กำลังตรวจสอบ…':'สมัครสมาชิก'}}</button></div>
+      </form>
+    }
+</app-auth-layout>

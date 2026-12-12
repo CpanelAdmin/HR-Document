@@ -1,0 +1,3 @@
+BEGIN;
+ALTER TABLE "TrainingAssessment" ADD COLUMN IF NOT EXISTS "GradeCriteriaJson" text NOT NULL DEFAULT '[]', ADD COLUMN IF NOT EXISTS "GradeItemsJson" text NOT NULL DEFAULT '[]';
+COMMIT;

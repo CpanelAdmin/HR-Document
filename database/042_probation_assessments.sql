@@ -1,0 +1,10 @@
+SET client_encoding = 'UTF8';
+BEGIN;
+CREATE TABLE IF NOT EXISTS "ProbationStatus"("Id" integer PRIMARY KEY,"Name" text NOT NULL);
+INSERT INTO "ProbationStatus" VALUES(0,'ยังไม่ระบุ'),(1,'ยังไม่ผ่านโปร'),(2,'ผ่านโปรแล้ว') ON CONFLICT("Id") DO UPDATE SET "Name"=EXCLUDED."Name";
+ALTER TABLE "AspNetUsers" ADD COLUMN IF NOT EXISTS "ProbationStatusId" integer NOT NULL DEFAULT 0 REFERENCES "ProbationStatus"("Id"),ADD COLUMN IF NOT EXISTS "ProbationVersion" integer NOT NULL DEFAULT 0;
+ALTER TABLE "EmployeeAssessment" ADD COLUMN IF NOT EXISTS "AssessmentType" text NOT NULL DEFAULT 'annual' CHECK("AssessmentType" IN ('annual','probation'));
+ALTER TABLE "EmployeeAssessment" DROP CONSTRAINT IF EXISTS "EmployeeAssessment_EmployeeId_StartDate_EndDate_key";
+DROP INDEX IF EXISTS "IX_EmployeeAssessment_EmployeeId_StartDate_EndDate";
+CREATE UNIQUE INDEX IF NOT EXISTS "IX_EmployeeAssessment_EmployeeId_AssessmentType_StartDate_EndDate" ON "EmployeeAssessment"("EmployeeId","AssessmentType","StartDate","EndDate");
+COMMIT;

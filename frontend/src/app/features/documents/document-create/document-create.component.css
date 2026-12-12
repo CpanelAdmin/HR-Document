@@ -1,0 +1,22 @@
+.print-composer{display:block}.inline-copy-choice{margin:0 0 16px;padding:16px;border:1px solid #cbdedb;border-radius:10px;background:#f8fbfa;min-width:0}.inline-copy-choice legend{font-weight:600;padding:0 8px}.inline-copy-choice .copy-choice-list{max-height:220px;overflow-y:auto}.copy-choice-option strong{overflow-wrap:anywhere}.print-action-bar{position:sticky;bottom:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;background:#fff;border:1px solid #d7e3e2;border-radius:12px;box-shadow:0 -4px 20px #173f3f0d}.print-action-bar small{display:block;color:#587578;margin-top:4px}.print-action-bar button{flex-shrink:0}@media(max-width:600px){.print-action-bar{padding:12px;gap:8px;bottom:0}.print-action-bar button{padding:12px}.inline-copy-choice{padding:10px}}
+
+.saved-change-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #d7e3e2}.print-action-bar>div{margin-right:auto}@media(max-width:600px){.print-action-bar{flex-wrap:wrap}.print-action-bar>div{width:100%}}
+
+fieldset.change-document-form{min-width:0;border:0;border-top:1px solid #d7e3e2;padding:24px 0 0;margin-top:24px}
+
+
+.catalog-group{margin-top:24px}.catalog-group h4{padding:12px 16px;background:#e9f3f1;border-radius:8px;margin:0}.catalog-document{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 8px;border-bottom:1px solid #e4ecea}.catalog-document>div{min-width:0}.catalog-document strong{overflow-wrap:anywhere}.catalog-document small{display:block;color:#6c8588;margin-top:4px}.catalog-document .button,.catalog-unavailable{flex-shrink:0}.catalog-unavailable{font-size:13px;color:#8a6b32;background:#fff5df;padding:6px 10px;border-radius:6px}@media(max-width:600px){.catalog-document{gap:8px}.catalog-document .button{padding:8px;font-size:13px}}
+
+.document-options-scroll{max-height:560px;overflow-y:auto;overscroll-behavior:contain;padding-right:8px;scrollbar-gutter:stable}.ready-category{margin:16px 0 0;padding:12px 16px;background:#e9f3f1;border-radius:8px}.document-options-scroll .catalog-group{margin-top:16px}@media(max-width:600px){.document-options-scroll{max-height:60vh;padding-right:4px}}
+
+.request-choice{display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap}.request-choice input{width:18px;height:18px;margin:0}
+
+.document-input-panel{border:1px solid #c6dbd6;margin-top:24px}.leave-document-group{border:1px solid #c6dbd6;border-radius:12px;background:#fff;padding:24px;margin:24px 0}.leave-document-group>app-document-form-heading{display:block}@media(max-width:600px){.leave-document-group{padding:14px}}
+
+.print-action-bar{flex-wrap:wrap}.print-action-bar .preview-action-error{flex:0 0 100%;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#a12c24;background:#fff1ef;border:1px solid #f0c4bf;padding:10px 14px;border-radius:8px;margin:0}.preview-action-error span{min-width:0;overflow-wrap:anywhere}.preview-action-error button{color:#a12c24;background:white;border-color:#e3aba5}@media(max-width:600px){.print-action-bar .preview-action-error{align-items:flex-start;flex-direction:column}.preview-action-error button{padding:8px}}
+
+.preview-issues{margin:8px 0 0;padding-left:20px;max-height:180px;overflow:auto}.preview-issues li+li{margin-top:4px}.preview-action-error .preview-issues button{border:0;background:transparent;padding:2px 0;text-align:left;white-space:normal;text-decoration:underline;font-weight:400}
+
+.preview-toast{position:fixed;left:50%;translate:-50% 0;top:92px;z-index:1100;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:10px 14px;border:1px solid #efb6ad;border-left:4px solid #c14432;border-radius:12px;background:#fff8f6;color:#9c2d22;box-shadow:0 12px 32px #172e3029;animation:toast-appear .2s ease-out}.toast-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}.preview-toast .toast-close{padding:0;width:28px;height:28px;min-width:28px;border:0;background:transparent;color:inherit;font-size:24px;line-height:1}@keyframes toast-appear{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}@media(max-width:600px){.preview-toast{top:92px}}@media(prefers-reduced-motion:reduce){.preview-toast{animation:none}}
+
+.preview-toast .toast-message{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:400;line-height:1.5}

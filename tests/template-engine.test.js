@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {PDFDocument,PDFTextField,PDFCheckBox,PDFDropdown,PDFRadioGroup,degrees,rgb}=require('pdf-lib');
+const fontkit=require('@pdf-lib/fontkit');
+const PizZip=require('pizzip');
+const engine=require('../template-engine');
+const root=path.resolve(__dirname,'..');
+const output=path.join(__dirname,'output');fs.mkdirSync(output,{recursive:true});
+const values={name:'ณัฐวุฒิ ใจดี',employeeId:'EMP-001',position:'เจ้าหน้าที่ทรัพยากรบุคคล',department:'HR · งานบุคคล',startDate:'1 กุมภาพันธ์ 2567',email:'nattawut@example.com',date:'3 ธันวาคม 2569'};
+(async()=>{
+  const fontBytes=fs.readFileSync(path.join(root,'vendor/Sarabun-Regular.ttf'));const face=fontkit.create(fontBytes);const shaped=(page,text,options)=>engine.drawShapedText(page,text,{...options,face});
+  const doc=await PDFDocument.create();doc.registerFontkit(fontkit);const font=await doc.embedFont(fontBytes);const page=doc.addPage([595.28,841.89]);
+  shaped(page,'แบบข้อมูลพนักงานใหม่',{x:165,y:775,size:23,font,color:rgb(.08,.22,.27)});
+  shaped(page,'แม่แบบ PDF สำหรับทดสอบการเติมข้อมูล',{x:55,y:738,size:13,font});
+  const form=doc.getForm();let y=680;
+  for(const [key,label] of [['name','ชื่อ–นามสกุล'],['employeeId','รหัสพนักงาน'],['position','ตำแหน่ง'],['department','แผนก'],['startDate','วันที่เริ่มงาน'],['date','วันที่ออกเอกสาร']]){shaped(page,label,{x:55,y:y+8,size:14,font});const field=form.createTextField(key);field.addToPage(page,{x:190,y,width:345,height:28,borderWidth:.7,borderColor:rgb(.6,.7,.7),font});field.setFontSize(12);y-=57}
+  shaped(page,'ต้องการคอมพิวเตอร์สำหรับทำงาน',{x:80,y:300,size:14,font});const check=form.createCheckBox('requestComputer');check.addToPage(page,{x:55,y:298,width:16,height:16});
+  shaped(page,'ลงชื่อ ........................................................',{x:260,y:180,size:14,font});shaped(page,'เอกสารตัวอย่างสำหรับทดสอบระบบ',{x:55,y:65,size:11,font});
+  form.updateFieldAppearances(font);const pdfBytes=await doc.save();fs.writeFileSync(path.join(root,'samples/employee-form.pdf'),pdfBytes);
+  const analysis=await engine.analyzePDF(pdfBytes);assert.equal(analysis.fields.length,7);
+  const mappings=analysis.fields.map(f=>({...f,source:'manual',label:f.target}));const filled=await engine.fillPDF(pdfBytes,{...values,requestComputer:'true'},mappings,[],fontBytes);fs.writeFileSync(path.join(output,'employee-filled.pdf'),filled);
+  const reopened=await PDFDocument.load(filled);assert.equal(reopened.getPageCount(),1);for(const [key,value] of Object.entries(values)){if(key==='email')continue;assert.equal(reopened.getForm().getTextField(key).getText(),value)}assert(reopened.getForm().getCheckBox('requestComputer').isChecked());
+  for(const field of reopened.getForm().getFields())for(const widget of field.acroField.getWidgets())assert(widget.getAppearances()?.normal,'Widget appearance must exist');
+  const plain=await PDFDocument.create();plain.registerFontkit(fontkit);const plainFont=await plain.embedFont(fontBytes);const p1=plain.addPage([595,842]);shaped(p1,'ใบส่งมอบอุปกรณ์',{x:180,y:770,size:24,font:plainFont});shaped(p1,'ผู้รับอุปกรณ์:',{x:55,y:680,size:16,font:plainFont});shaped(p1,'หมายเหตุ:',{x:55,y:590,size:16,font:plainFont});const p2=plain.addPage([595,842]);shaped(p2,'เอกสารแนบ หน้าที่ 2',{x:55,y:770,size:20,font:plainFont});const plainBytes=await plain.save();fs.writeFileSync(path.join(root,'samples/equipment-plain.pdf'),plainBytes);
+  const overlay=await engine.fillPDF(plainBytes,{person:values.name,note:'ภาษาไทย: ขอรับคอมพิวเตอร์สำหรับพนักงานใหม่'},[],[{target:'person',label:'ชื่อ',page:0,x:165,y:680,size:16,width:340,maxHeight:35,rotation:0},{target:'note',label:'หมายเหตุ',page:1,x:55,y:700,size:14,width:420,maxHeight:80,rotation:0}],fontBytes);fs.writeFileSync(path.join(output,'overlay-filled.pdf'),overlay);assert.equal((await PDFDocument.load(overlay)).getPageCount(),2);
+  await assert.rejects(()=>engine.fillPDF(pdfBytes,{...values,name:'ชื่อยาวมาก'.repeat(80)},mappings,[],fontBytes),/ยาวเกินช่อง/);
+  const word=fs.readFileSync(path.join(root,'samples/employee-template.docx'));const wordAnalysis=engine.analyzeWord(word);assert(wordAnalysis.fields.some(f=>f.target==='name'));assert(wordAnalysis.fields.some(f=>f.target==='employeeId'));const filledWord=engine.fillWord(word,values);fs.writeFileSync(path.join(output,'employee-filled.docx'),filledWord);const zip=new PizZip(filledWord),original=new PizZip(word);assert(zip.file('word/document.xml').asText().includes(values.name));assert(zip.file('word/header1.xml').asText().includes(values.department));assert(zip.file('word/footer1.xml').asText().includes(values.employeeId));assert(!zip.file('word/document.xml').asText().includes('{{'));assert.equal(zip.file('word/styles.xml').asText(),original.file('word/styles.xml').asText());assert(zip.file('word/document.xml').asText().includes('<w:tbl>'));
+  assert.throws(()=>engine.analyzeWord(Buffer.from('not a docx')),/Word/);assert.throws(()=>engine.fillWord(word,{name:'Missing other fields'}));
+  console.log('PASS: Word split-run tags, headers, footers, tables, style preservation, missing-data failure; PDF Thai fields, checkbox, canonical values and appearances, multipage overlays, overflow prevention.');
+})().catch(error=>{console.error(error);process.exitCode=1});

@@ -1,0 +1,12 @@
+<app-auth-layout>
+      <span class="eyebrow teal">WELCOME BACK</span><h2>ยินดีต้อนรับกลับ</h2><p class="muted auth-intro">เข้าสู่ระบบเพื่อจัดการข้อมูลและเอกสารของคุณ</p>
+      <form [formGroup]="loginForm" (ngSubmit)="login()" novalidate>
+        <label>รหัสพนักงาน<input formControlName="employeeId" type="text" maxlength="50" autocomplete="username" placeholder="กรอกรหัสพนักงาน" [attr.aria-invalid]="loginForm.controls.employeeId.touched&&loginForm.controls.employeeId.invalid"></label>
+        @if(loginForm.controls.employeeId.touched&&loginForm.controls.employeeId.invalid){<small class="field-error">กรุณากรอกรหัสพนักงาน</small>}
+        <label>รหัสผ่าน<div class="password-field"><input formControlName="password" [type]="showPassword?'text':'password'" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"><button type="button" (click)="showPassword=!showPassword" [attr.aria-label]="showPassword?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน'">{{showPassword?'ซ่อน':'แสดง'}}</button></div></label>
+        @if(loginForm.controls.password.touched&&loginForm.controls.password.invalid){<small class="field-error">กรุณากรอกรหัสผ่าน</small>}
+        <div class="forgot-password-link"><a routerLink="/forgot-password">ลืมรหัสผ่าน?</a></div>
+        @if(error){<div class="alert" role="alert">{{error}}</div>}
+        <button class="primary block auth-submit" [disabled]="busy">{{busy?'กำลังเข้าสู่ระบบ…':'เข้าสู่ระบบ'}}</button>
+      </form><div class="auth-bottom">เพิ่งเริ่มใช้งาน HR DOCUMENT? <a routerLink="/register">สร้างบัญชีของคุณ</a></div>
+</app-auth-layout>

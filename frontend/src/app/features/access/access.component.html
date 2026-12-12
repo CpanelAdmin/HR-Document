@@ -1,0 +1,24 @@
+<main class="page access-page">
+@if(route.snapshot.paramMap.get('id')){}
+<div class="page-head"><div><h2>{{person?'สิทธิ์ผู้ใช้งาน':'จัดการสิทธิ์'}}</h2><p class="muted">{{person?person.name+' · '+person.employeeId:'กำหนดบทบาทและตรวจสอบสิทธิ์การใช้งาน'}}</p></div></div>
+@if(error){<div class="alert" role="alert">{{error}} <button (click)="load()" [disabled]="saving">โหลดข้อมูลใหม่</button></div>}
+@if(message){<p class="notice" role="status">{{message}}</p>}
+@if(loading){<div class="panel" role="status">กำลังโหลดข้อมูล…</div>}
+@else if(person){
+<div class="permission-layout"><section class="panel"><h3>บทบาทของผู้ใช้</h3><p class="muted">{{person.department||'ยังไม่ระบุแผนก'}} · {{person.position||'ยังไม่ระบุตำแหน่ง'}}</p>
+@if(own){<p class="notice">บัญชีที่กำลังใช้งาน ไม่สามารถเปลี่ยนสิทธิ์ของตัวเองได้</p>}
+<fieldset class="role-options" [disabled]="own||saving"><legend class="sr-only">เลือกบทบาท</legend>@for(role of roles;track role.key){<label class="role-option" [class.selected]="selectedRole===role.key"><input type="radio" name="access-role" [value]="role.key" [(ngModel)]="selectedRole"><span><strong>{{role.name}}</strong><small>{{role.description}}</small></span>@if(primary(person)===role.key){<span class="chip">ปัจจุบัน</span>}</label>}</fieldset>
+<div class="access-actions"><button [disabled]="!changed||saving" (click)="selectedRole=primary(person)">คืนค่าเดิม</button><button class="primary" [disabled]="own||!changed||saving" (click)="save()">{{saving?'กำลังบันทึก…':'บันทึกสิทธิ์'}}</button></div></section>
+<section class="panel permission-summary"><h3>{{roleName(selectedRole)}}</h3><small>สิทธิ์ที่จะได้รับ</small><ul>@for(item of allowed;track item.name){<li><span aria-hidden="true">✓</span>{{item.name}}</li>}</ul></section></div>
+<section class="panel"><h3>ประวัติการเปลี่ยนสิทธิ์</h3><div class="access-history">@for(h of person.history;track h.id){<article><div><strong>{{historyRoles(h.changes,'before')}} → {{historyRoles(h.changes,'after')}}</strong><small>{{h.actorName}}</small></div><time>{{h.recordedAt|date:'dd/MM/yyyy HH:mm':'+0700'}}</time></article>}@empty{<p class="muted">ยังไม่มีประวัติการเปลี่ยนสิทธิ์</p>}</div></section>
+}@else if(!route.snapshot.paramMap.get('id')){
+<div class="access-tabs"><button [class.primary]="tab==='users'" (click)="tab='users'">สิทธิ์ผู้ใช้</button><button [class.primary]="tab==='roles'" (click)="tab='roles'">สิทธิ์แต่ละบทบาท</button></div>
+@if(tab==='users'){
+<div class="access-stats">@for(role of roles;track role.key){<button [class.selected]="roleFilter===role.key" [attr.aria-pressed]="roleFilter===role.key" (click)="roleFilter=roleFilter===role.key?'':role.key"><span>{{role.name}}</span><strong>{{count(role.key)}} <small>คน</small></strong></button>}</div>
+<section class="panel access-filters"><label>ค้นหาผู้ใช้<input [(ngModel)]="query" placeholder="ชื่อ รหัสพนักงาน หรือแผนก"></label><label>แผนก<select [(ngModel)]="department"><option value="">ทุกแผนก</option>@for(d of departments;track d){<option>{{d}}</option>}</select></label><label>บทบาท<select [(ngModel)]="roleFilter"><option value="">ทุกบทบาท</option>@for(r of roles;track r.key){<option [value]="r.key">{{r.name}}</option>}</select></label><button (click)="query='';department='';roleFilter=''">ล้างตัวกรอง</button></section>
+<p class="muted">แสดง {{filtered.length}} จาก {{users.length}} คน</p><div class="access-table"><table><thead><tr><th>รหัสพนักงาน</th><th>ชื่อ–นามสกุล</th><th>แผนก</th><th>บทบาท</th><th></th></tr></thead><tbody>@for(u of filtered;track u.id){<tr tabindex="0" [attr.aria-label]="'จัดการสิทธิ์ '+u.name" (click)="open(u,$event)" (keydown.enter)="open(u,$event)" (keydown.space)="open(u,$event)"><td>{{u.employeeId}}</td><td><a [routerLink]="['/app/permissions',u.id]">{{u.name}}</a>@if(u.id===api.user()?.id){<small>บัญชีของคุณ</small>}</td><td>{{u.department||'ยังไม่ระบุ'}}</td><td><span class="role-badge" [class.admin]="u.roles.includes('Admin')">{{roleNames(u.roles)}}</span></td><td><a [routerLink]="['/app/permissions',u.id]">ดูสิทธิ์ →</a></td></tr>}@empty{<tr><td colspan="5" class="empty">ไม่พบผู้ใช้ตามตัวกรอง</td></tr>}</tbody></table></div>
+}@else{
+<section class="panel"><h3>สิทธิ์แต่ละบทบาท</h3><div class="access-table matrix"><table><thead><tr><th>การใช้งาน</th>@for(r of roles;track r.key){<th>{{r.name}}</th>}</tr></thead><tbody>@for(c of capabilities;track c.name){<tr><th scope="row">{{c.name}}</th>@for(r of roles;track r.key){<td [class.granted]="c.allowed.includes(r.key)">{{c.allowed.includes(r.key)?'ได้':'—'}}</td>}</tr>}</tbody></table></div></section>
+}
+}
+</main>

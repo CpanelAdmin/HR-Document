@@ -1,0 +1,9 @@
+@if(api.canManageEmployees){
+<section class="panel"><h3>ประวัติการแก้ไขข้อมูลทั่วไป</h3>
+@if(error){<p class="alert" role="alert">{{error}}</p>}
+@if(loading){<p class="muted">กำลังโหลดประวัติ…</p>}@else{
+@for(row of rows;track row.id){<article class="history-entry"><div class="page-head"><strong>{{row.action==='create'?'สร้างข้อมูล':row.action==='delete'?'ลบข้อมูล':'แก้ไขข้อมูล'}}</strong><time [attr.datetime]="row.recordedAt">{{row.recordedAt | date:'dd/MM/yyyy HH:mm:ss':'+0700'}} น.</time></div><p class="muted">บันทึกโดย {{row.actorName}}</p>
+@for(field of row.fields;track field.field){<div class="history-columns"><strong>{{labels[field.field]||field.field}}</strong><span>{{value(field.oldValue,field.field)}}</span><span>→ {{value(field.newValue,field.field)}}</span></div>}
+</article>}@empty{<p class="muted">ยังไม่มีประวัติการแก้ไขข้อมูล</p>}}
+</section>
+}

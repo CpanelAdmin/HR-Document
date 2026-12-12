@@ -1,0 +1,14 @@
+<main class="auth-layout">
+  <aside class="auth-story">
+    <a class="brand light" routerLink="/login"><span class="brand-icon">▤</span><span class="brand-name">HR DOCUMENT</span></a>
+    <div class="story-body"><span class="eyebrow">YOUR EVERYDAY WORKSPACE</span><h1>ข้อมูลพร้อม<br>เอกสารก็พร้อม</h1><p>พื้นที่เดียวสำหรับข้อมูลพนักงาน<br>และเอกสารในทุกวันทำงาน</p>
+      <div class="paper-scene" aria-hidden="true"><div class="paper-back"></div><div class="paper-front"><div class="paper-logo">▤ &nbsp; HR DOCUMENT</div><div class="paper-rule"></div><strong>ข้อมูลพนักงาน</strong><div class="paper-person"><span>น</span><div><b>ชื่อ–นามสกุล</b><i></i></div><em>✓</em></div><div class="paper-lines"><i></i><i></i><i></i></div><div class="paper-ready"><span>✓</span> พร้อมใช้กับเอกสารของคุณ</div></div><span class="floating-tag">กรอกครั้งเดียว ใช้ได้หลายเอกสาร</span></div>
+    </div><div class="story-foot">เอกสารเป็นระเบียบ งานเดินต่อได้ง่ายขึ้น</div>
+  </aside>
+  <section class="auth-content" [class.register-content]="register">
+    <div class="auth-top">{{register?'มีบัญชีอยู่แล้ว?':'ยังไม่มีบัญชี?'}} <a [routerLink]="register?'/login':'/register'">{{register?'เข้าสู่ระบบ':'สมัครสมาชิก'}}</a></div>
+    <div class="auth-card" [class.wide]="register">
+<ng-content />
+    </div><footer class="auth-footer">HR DOCUMENT · จัดการเอกสารและข้อมูลพนักงาน</footer>
+  </section>
+</main>

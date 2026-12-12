@@ -1,0 +1,1 @@
+<div class="app-layout"><app-sidebar [user]="api.user()" /><div class="main-panel"><app-header [user]="api.user()" (logout)="logout()" /><router-outlet /></div></div>@if(error){<p class="alert" role="alert">{{error}}</p>}

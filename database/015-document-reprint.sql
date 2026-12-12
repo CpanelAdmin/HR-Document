@@ -1,0 +1,3 @@
+BEGIN;
+ALTER TABLE "DocumentPrintEvent" ADD COLUMN IF NOT EXISTS "FileId" uuid REFERENCES "DocumentReturnFile"("Id") ON DELETE RESTRICT;
+COMMIT;

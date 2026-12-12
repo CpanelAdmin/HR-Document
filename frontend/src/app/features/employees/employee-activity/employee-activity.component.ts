@@ -1,0 +1,14 @@
+import {FOREIGN_WORKER_GROUPS} from '../../../shared/employee-fields/foreign-worker-fields';
+import { Component, Input, OnChanges, inject, ChangeDetectorRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Api } from '../../../core/services/api.service';
+interface Change {field:string;oldValue:unknown;newValue:unknown}
+interface Activity {id:string;action:string;recordedAt:string;actorName:string;changes:string;fields:Change[]}
+@Component({selector:'app-employee-activity',standalone:true,imports:[CommonModule],templateUrl:'./employee-activity.component.html'})
+export class EmployeeActivityComponent implements OnChanges {
+ @Input({required:true}) employeeId!:string; @Input() refresh=0;
+ api=inject(Api);cd=inject(ChangeDetectorRef);rows:Activity[]=[];error='';loading=false;
+ labels:Record<string,string>={...Object.fromEntries(FOREIGN_WORKER_GROUPS.flatMap(g=>g.fields.map(f=>[f.key[0].toUpperCase()+f.key.slice(1),g.label+' · '+f.label]))),WorkerType:'ประเภทพนักงาน',Title:"คำนำหน้า",FullNameEnglish:"ชื่อ–นามสกุล (English)",Gender:"เพศ",Nationality:"สัญชาติ",Ethnicity:"เชื้อชาติ",Religion:"ศาสนา",NationalId:"เลขบัตรประชาชน",TaxId:"เลขผู้เสียภาษี",MaritalStatus:"สถานภาพสมรส",ChildrenCount:"จำนวนบุตร",Domicile:"ภูมิลำเนา",MotorcycleLicenseNumber:"เลขใบขับขี่จักรยานยนต์",MotorcycleLicenseExpiry:"วันหมดอายุใบขับขี่จักรยานยนต์",CarLicenseNumber:"เลขใบขับขี่รถยนต์",CarLicenseExpiry:"วันหมดอายุใบขับขี่รถยนต์",MedicalConditions:"โรคประจำตัว",UserName:'ชื่อผู้ใช้',EmployeeCode:'รหัสพนักงาน',FullName:'ชื่อ–นามสกุล',Nick:'ชื่อเล่น',Email:'อีเมล',PhoneNumber:'เบอร์โทรศัพท์',Department:'แผนก',Position:'ตำแหน่ง',Salary:'เงินเดือน',Address:'ที่อยู่',StartDate:'วันเริ่มงาน',ResignationDate:'วันที่ลาออก',ResignationCompliance:'การลาออก',SocialSecurityStatus:'ประกันสังคม',BirthDate:'วันเกิด',Manager:'ผู้บังคับบัญชา',Education:'การศึกษา',Emergency:'ผู้ติดต่อฉุกเฉิน'};
+ async ngOnChanges(){this.rows=[];if(!this.api.canManageEmployees)return;this.loading=true;this.error='';try{const rows=await this.api.get<Activity[]>('/employees/'+this.employeeId+'/activity');this.rows=rows.filter(r=>r.action!=='create').map(r=>({...r,fields:(JSON.parse(r.changes) as Change[]).filter(f=>!['Department','Position','Salary'].includes(f.field)&&f.oldValue!==null&&f.oldValue!==undefined&&String(f.oldValue).trim()!=='')})).filter(r=>r.fields.length>0);}catch(e){this.error=this.api.error(e);}finally{this.loading=false;this.cd.markForCheck();}}
+ value(value:unknown,field?:string){if(field==='WorkerType')return value==='myanmar'?'แรงงานพม่า / เมียนมา':value==='thai'?'พนักงานไทย':'แรงงานต่างด้าวอื่น ๆ';if(field==='ResignationCompliance')return value==='compliant'?'ถูกระเบียบ':value==='noncompliant'?'ผิดระเบียบ':'ยังไม่ระบุ';if(field==='SocialSecurityStatus')return value==='insured'?'มี':value==='uninsured'?'ไม่มี':'ยังไม่ระบุ';return value===null||value===undefined||value===''?'ยังไม่ระบุ':String(value);}
+}

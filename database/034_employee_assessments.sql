@@ -1,0 +1,6 @@
+BEGIN;
+CREATE TABLE IF NOT EXISTS "AssessmentMaster" ("Id" integer PRIMARY KEY CHECK("Id"=1),"Version" integer NOT NULL,"Configured" boolean NOT NULL,"RulesJson" text NOT NULL,"CreatedAt" timestamptz,"UpdatedAt" timestamptz);
+INSERT INTO "AssessmentMaster"("Id","Version","Configured","RulesJson","CreatedAt","UpdatedAt")
+SELECT 1,0,false,json_build_object('memo',(SELECT json_agg(json_build_object('topicId',"Id",'positive',0,'negative',0) ORDER BY "Id") FROM "MemoTopic"),'leaveDaysPerPoint',3,'leavePoints',1,'lateMinutesPerPoint',60,'latePoints',1,'absencePoints',0,'verbalPoints',5,'writtenPoints',10,'maximumScore',null,'floorAtZero',true)::text,now(),now() ON CONFLICT("Id") DO NOTHING;
+CREATE TABLE IF NOT EXISTS "EmployeeAssessment"("Id" uuid PRIMARY KEY,"EmployeeId" text NOT NULL REFERENCES "AspNetUsers"("Id") ON DELETE RESTRICT,"StartDate" date NOT NULL,"EndDate" date NOT NULL,"Version" integer NOT NULL,"RuleVersion" integer NOT NULL,"RulesJson" text NOT NULL,"SnapshotJson" text NOT NULL,"InputJson" text NOT NULL,"RecordedBy" text NOT NULL,"RecordedByName" text NOT NULL,"CreatedAt" timestamptz,"UpdatedAt" timestamptz,UNIQUE("EmployeeId","StartDate","EndDate"),CHECK("EndDate">="StartDate"));
+COMMIT;
