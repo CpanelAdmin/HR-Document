@@ -1,3 +1,4 @@
+import {SearchAutocompleteDirective} from '../../shared/autocomplete/search-autocomplete.directive';
 import {nextTableSort} from '../../shared/table-sort';
 import {RouterLink} from '@angular/router';
 import {Api} from '../../core/services/api.service';
@@ -5,7 +6,7 @@ import { Component, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 type Worker={id:string;code:string;name:string;department:string;dates:Record<string,string>};
-@Component({selector:'app-foreign-workers-report',standalone:true,imports:[CommonModule,FormsModule,RouterLink],templateUrl:'./foreign-workers-report.component.html',styleUrls:['./reports.component.css','./employment-dates-report.component.css','./foreign-workers-report.component.css']})
+@Component({selector:'app-foreign-workers-report',standalone:true,imports:[SearchAutocompleteDirective,CommonModule,FormsModule,RouterLink],templateUrl:'./foreign-workers-report.component.html',styleUrls:['./reports.component.css','./employment-dates-report.component.css','./foreign-workers-report.component.css']})
 export class ForeignWorkersReportComponent {
  cd=inject(ChangeDetectorRef);
  today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -29,7 +30,7 @@ export class ForeignWorkersReportComponent {
  choose(key:string){this.filters.status=this.filters.status===key?'':key;this.apply();}
  clear(){this.filters={query:'',department:'',status:'',document:'',from:'',to:''};this.applied={...this.filters};this.sortKey='';}
  sort(key:string){const next=nextTableSort(key,this.sortKey||null,this.direction===1);this.sortKey=next.key||'';this.direction=next.ascending?1:-1;}
- arrow(key:string){return this.sortKey===key?(this.direction===1?'↑':'↓'):'↕';}
+ arrow(key:string){return this.sortKey===key?(this.direction===1?'ascending':'descending'):'none';}
  aria(key:string){return this.sortKey===key?(this.direction===1?'ascending':'descending'):'none';}
  format(value:string){return value?value.split('-').reverse().join('/'):'ยังไม่ระบุ';}
  dueText(value:string){const d=this.days(value);return d<0?'เกิน '+(-d)+' วัน':d===0?'ครบกำหนดวันนี้':'อีก '+d+' วัน';}

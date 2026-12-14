@@ -1,3 +1,4 @@
+import {SearchAutocompleteDirective} from '../../shared/autocomplete/search-autocomplete.directive';
 import {nextTableSort} from '../../shared/table-sort';
 import {ListStateService} from '../../core/services/list-state.service';
 import {DestroyRef} from '@angular/core';
@@ -9,7 +10,7 @@ import {Api} from '../../core/services/api.service';import {Employee} from '../.
 interface Criterion{id:number;name:string;description:string;maxScore:number}
 interface Topic{id:number;name:string;positiveExample:string;negativeExample:string;evaluationTopics:string}
 interface Memo{id:string;employeeId:string;employeeCode:string;employeeName:string;department:string;date:string;kind:string;topicId:number;topic:string;evaluationTopics:string;details:string;recordedByName:string;version:number;createdAt?:string;updatedAt?:string}
-@Component({standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./memos.component.html',styleUrl:'./memos.component.css'})
+@Component({standalone:true,imports:[SearchAutocompleteDirective,CommonModule,FormsModule],templateUrl:'./memos.component.html',styleUrl:'./memos.component.css'})
 export class MemosComponent {
  router=inject(Router);
  openDetail(row:Memo){void this.router.navigate(['/app/memos',row.id]);}
@@ -35,6 +36,6 @@ export class MemosComponent {
  get rangeEnd(){return Math.min(this.page*this.pageSize,this.rows.length);}
  changePage(value:number){this.page=Math.min(this.pageCount,Math.max(1,value));}
  sort(key:string){const next=nextTableSort(key,this.sortKey||null,this.direction===1);this.sortKey=next.key||'';this.direction=next.ascending?1:-1;this.page=1;}
- arrow(key:string){return this.sortKey===key?(this.direction===1?'↑':'↓'):'↕';}
+ arrow(key:string){return this.sortKey===key?(this.direction===1?'ascending':'descending'):'none';}
  start(){void this.router.navigate(['/app/memos/new']);}
 }

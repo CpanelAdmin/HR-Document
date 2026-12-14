@@ -1,3 +1,4 @@
+import {SearchAutocompleteDirective} from '../../shared/autocomplete/search-autocomplete.directive';
 import {ListStateService} from '../../core/services/list-state.service';
 import {DestroyRef} from '@angular/core';
 import {Component,inject,ChangeDetectorRef} from '@angular/core';
@@ -7,7 +8,7 @@ import {ActivatedRoute,Router,RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Api} from '../../core/services/api.service';
 interface AccessUser {id:string;employeeId:string;name:string;department:string;position:string;roles:string[];history?:{id:string;recordedAt:string;actorName:string;changes:string}[]}
-@Component({standalone:true,imports:[CommonModule,FormsModule,RouterLink],templateUrl:'./access.component.html',styleUrl:'./access.component.css'})
+@Component({standalone:true,imports:[SearchAutocompleteDirective,CommonModule,FormsModule,RouterLink],templateUrl:'./access.component.html',styleUrl:'./access.component.css'})
 export class AccessComponent {
  api=inject(Api);route=inject(ActivatedRoute);router=inject(Router);cd=inject(ChangeDetectorRef);
  users:AccessUser[]=[];person:AccessUser|null=null;loading=true;saving=false;error='';message='';query='';department='';roleFilter='';selectedRole='Employee';tab='users';private epoch=0;

@@ -1,7 +1,8 @@
+import {SearchAutocompleteDirective} from '../../shared/autocomplete/search-autocomplete.directive';
 import {DocumentCatalog} from '../../core/models/document-catalog.model';
 import {Component,inject,ChangeDetectorRef,OnDestroy,ViewChild,ElementRef} from '@angular/core';import {FormsModule} from '@angular/forms';import {CommonModule} from '@angular/common';import {RouterLink,ActivatedRoute} from '@angular/router';import {DomSanitizer,SafeResourceUrl} from '@angular/platform-browser';import {TrackingService,TrackedDocument,ReturnedFile} from './tracking.service';
 declare const docx:any;
-@Component({standalone:true,imports:[CommonModule,FormsModule,RouterLink],templateUrl:'./tracking-detail.component.html',styleUrl:'./tracking.css'})
+@Component({standalone:true,imports:[SearchAutocompleteDirective,CommonModule,FormsModule,RouterLink],templateUrl:'./tracking-detail.component.html',styleUrl:'./tracking.css'})
 export class TrackingDetailComponent implements OnDestroy {
  constructor(){void this.loadEmployee();void this.tracking.refresh();void this.loadArchiveCategories();}
  archiveCategories:string[]=[];catalog:DocumentCatalog[]=[];archiveCatalogId='';

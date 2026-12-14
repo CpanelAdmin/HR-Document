@@ -1,6 +1,7 @@
+import {RecordPrintComponent} from '../../shared/record-print.component';
 import {limitAssessmentScore} from '../../shared/assessment-score';
-import {Component,inject,ChangeDetectorRef} from '@angular/core';import {CommonModule} from '@angular/common';import {FormsModule} from '@angular/forms';import {ActivatedRoute,RouterLink} from '@angular/router';import {Api} from '../../core/services/api.service';import {AdaptiveSelectComponent} from '../../shared/autocomplete/adaptive-select.component';
-@Component({standalone:true,imports:[CommonModule,FormsModule,RouterLink,AdaptiveSelectComponent],templateUrl:'./assessment-detail.component.html',styleUrl:'./assessments.css'})
+import {Component,inject,ChangeDetectorRef} from '@angular/core';import {CommonModule} from '@angular/common';import {FormsModule} from '@angular/forms';import {ActivatedRoute} from '@angular/router';import {Api} from '../../core/services/api.service';import {AdaptiveSelectComponent} from '../../shared/autocomplete/adaptive-select.component';
+@Component({standalone:true,imports:[RecordPrintComponent,CommonModule,FormsModule,AdaptiveSelectComponent],templateUrl:'./assessment-detail.component.html',styleUrl:'./assessments.css'})
 export class AssessmentDetailComponent{
  limitScore=limitAssessmentScore;
  api=inject(Api);cd=inject(ChangeDetectorRef);route=inject(ActivatedRoute);assessmentType=this.route.snapshot.data['assessmentType']||'annual';get listRoute(){return this.assessmentType==='probation'?'/app/probation-assessments':'/app/employee-assessments';}id=this.route.snapshot.paramMap.get('id')||crypto.randomUUID();saved=!!this.route.snapshot.paramMap.get('id');employees:any[]=[];eligible:string[]=[];criteria:any[]=[];master:any;error='';busy=false;result:any;ready=false;reviewers=[''];

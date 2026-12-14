@@ -1,3 +1,4 @@
+import {SearchAutocompleteDirective} from '../../shared/autocomplete/search-autocomplete.directive';
 import {nextTableSort} from '../../shared/table-sort';
 import {Component,inject,ChangeDetectorRef} from '@angular/core';
 import {CommonModule} from '@angular/common';
@@ -6,7 +7,7 @@ import {RouterLink} from '@angular/router';
 import {Api} from '../../core/services/api.service';
 import {ReportEmployee} from './report-summary';
 import {DateFilters,filterEmploymentDates} from './employment-date-filters';
-@Component({selector:'app-employment-dates-report',standalone:true,imports:[CommonModule,FormsModule,RouterLink],templateUrl:'./employment-dates-report.component.html',styleUrls:['./reports.component.css','./employment-dates-report.component.css']})
+@Component({selector:'app-employment-dates-report',standalone:true,imports:[SearchAutocompleteDirective,CommonModule,FormsModule,RouterLink],templateUrl:'./employment-dates-report.component.html',styleUrls:['./reports.component.css','./employment-dates-report.component.css']})
 export class EmploymentDatesReportComponent {
  api=inject(Api);employees:ReportEmployee[]=[];loading=true;error='';
  constructor(){void this.load();}
@@ -23,7 +24,7 @@ export class EmploymentDatesReportComponent {
  apply(){if(!this.invalidDates)this.applied={...this.filters};}
  clear(){this.filters={query:'',department:'',dateField:'startDate',from:'',to:''};this.applied={...this.filters};this.sortKey='';}
  sort(key:string){const next=nextTableSort(key,this.sortKey||null,this.direction===1);this.sortKey=next.key||'';this.direction=next.ascending?1:-1;}
- arrow(key:string){return this.sortKey===key?(this.direction===1?'↑':'↓'):'↕';}
+ arrow(key:string){return this.sortKey===key?(this.direction===1?'ascending':'descending'):'none';}
  ariaSort(key:string){return this.sortKey!==key?'none':this.direction===1?'ascending':'descending';}
  async exportExcel(){if(this.loading||this.error||this.exporting||!this.rows.length)return;this.exporting=true;this.exportError='';const rows=this.rows,filters={...this.applied};try{const {buildReportWorkbook}=await import('./report-excel');const bytes=await buildReportWorkbook({headers:['ลำดับ',...this.columns.map(c=>c.label)],rows:rows.map((r,i)=>[i+1,r.code,r.name,r.department,r.startDate||null,r.resignationDate||null,this.compliance(r.resignationCompliance),this.insurance(r.socialSecurityStatus)]),totals:[`รวม ${rows.length} คน`,'','','','',''],metadata:[['รายงาน','วันเข้า–ออกงาน'],['ค้นหาตาม',filters.dateField==='startDate'?'วันที่เริ่มงาน':'วันที่ลาออก'],['ตั้งแต่',filters.from||'ไม่จำกัด'],['ถึง',filters.to||'ไม่จำกัด'],['ค้นหา',filters.query||'ทั้งหมด'],['แผนกปัจจุบัน',filters.department||'ทุกแผนก'],['ส่งออกเมื่อ',new Date().toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})]]});const url=URL.createObjectURL(new Blob([Uint8Array.from(bytes).buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download='รายงานวันเข้า-ออกงาน.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch{this.exportError='ส่งออก Excel ไม่สำเร็จ กรุณาลองใหม่';}finally{this.exporting=false;this.cd.markForCheck();}}
 }

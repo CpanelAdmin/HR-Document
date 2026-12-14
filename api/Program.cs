@@ -53,6 +53,7 @@ app.MapAccessEndpoints();
 app.MapReportEndpoints();
 app.MapMemos();
 app.MapLateness();
+app.MapWarningOptions();
 app.MapEmployeeAssessments();app.MapProbationStatus();app.MapTranslations();
 app.MapAssessmentCriteria();
 app.UseRateLimiter(); app.UseAuthentication(); app.UseAuthorization();
@@ -192,6 +193,7 @@ public partial class DocflowDb(DbContextOptions<DocflowDb> options, IHttpContext
         model.Entity<ProbationStatus>();
         model.Entity<AppUser>().HasOne<ProbationStatus>().WithMany().HasForeignKey(x=>x.ProbationStatusId).OnDelete(DeleteBehavior.Restrict);
         model.Entity<EmployeeAssessment>().HasIndex(x=>new{x.EmployeeId,x.AssessmentType,x.StartDate,x.EndDate}).IsUnique();
+        model.Entity<WarningOption>();
         model.Entity<MonthlyLatenessImport>();
         model.Entity<MonthlyLateness>().HasOne<AppUser>().WithMany().HasForeignKey(x=>x.EmployeeId).OnDelete(DeleteBehavior.Restrict);
         model.Entity<MonthlyLateness>().HasOne<MonthlyLatenessImport>().WithMany().HasForeignKey(x=>x.Month).OnDelete(DeleteBehavior.Restrict);

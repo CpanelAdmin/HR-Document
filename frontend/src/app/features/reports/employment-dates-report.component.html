@@ -2,8 +2,8 @@
  <div class="page-head"><h2>รายงานวันเข้า–ออกงาน</h2><button class="export-excel" (click)="exportExcel()" [disabled]="loading||!!error||exporting||!rows.length">{{exporting?'กำลังส่งออก…':'Export Excel'}}</button></div>
  <form class="panel dates-search" (ngSubmit)="apply()">
  <div class="dates-search-main">
- <label>ค้นหาพนักงาน<span class="search-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input name="query" [(ngModel)]="filters.query" placeholder="ชื่อหรือรหัสพนักงาน"></span></label>
- <label>แผนกปัจจุบัน<select name="department" [(ngModel)]="filters.department"><option value="">ทุกแผนก</option>@for(d of departments;track d){<option>{{d}}</option>}</select></label>
+ <label>ค้นหาพนักงาน<span class="search-input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input [appSearchSuggestions]="employees" name="query" [(ngModel)]="filters.query" placeholder="ชื่อหรือรหัสพนักงาน"></span></label>
+ <label>แผนกปัจจุบัน<select appSearchableSelect name="department" [(ngModel)]="filters.department"><option value="">ทุกแผนก</option>@for(d of departments;track d){<option>{{d}}</option>}</select></label>
  <label>ค้นหาตาม<select name="dateField" [(ngModel)]="filters.dateField"><option value="startDate">วันที่เริ่มงาน</option><option value="resignationDate">วันที่ลาออก</option></select></label>
  </div>
  <div class="dates-search-bottom">
@@ -19,7 +19,7 @@
  @if(exportError){<p class="alert" role="alert">{{exportError}}</p>}
  @if(loading){<p role="status">กำลังโหลดรายงาน…</p>}@else if(!error){
  <div class="report-caption"><strong>{{applied.dateField==='startDate'?'พนักงานเริ่มงาน':'พนักงานลาออก'}} {{rows.length}} คน</strong>@if(applied.dateField==='resignationDate'){<div class="resignation-summary"><span class="compliance-good">ถูกระเบียบ {{complianceCount('compliant')}} คน</span><span class="compliance-bad">ผิดระเบียบ {{complianceCount('noncompliant')}} คน</span><span class="muted">ยังไม่ระบุ {{complianceCount('unspecified')}} คน</span></div>}</div>
- <div class="summary-scroll" tabindex="0" role="region" aria-label="ตารางวันเข้าออกงาน เลื่อนซ้ายขวาได้"><table class="summary-table"><thead><tr><th class="row-index">#</th>@for(c of columns;track c.key){<th [attr.aria-sort]="ariaSort(c.key)"><button (click)="sort(c.key)">{{c.label}} {{arrow(c.key)}}</button></th>}</tr></thead><tbody>
+ <div class="summary-scroll" tabindex="0" role="region" aria-label="ตารางวันเข้าออกงาน เลื่อนซ้ายขวาได้"><table class="summary-table"><thead><tr><th class="row-index">#</th>@for(c of columns;track c.key){<th [attr.aria-sort]="ariaSort(c.key)"><button (click)="sort(c.key)">{{c.label}} <span class="table-sort-icon" aria-hidden="true" [attr.data-direction]="arrow(c.key)"></span></button></th>}</tr></thead><tbody>
  @for(row of rows;track row.id;let i=$index){<tr><td class="row-index">{{i+1}}</td><td>{{row.code}}</td><td><a [routerLink]="['/app/employees',row.id]">{{row.name}}</a></td><td>{{row.department||'—'}}</td><td>{{row.startDate?(row.startDate|date:'dd/MM/yyyy'):'—'}}</td><td>{{row.resignationDate?(row.resignationDate|date:'dd/MM/yyyy'):'—'}}</td><td><strong [class.compliance-good]="row.resignationCompliance==='compliant'" [class.compliance-bad]="row.resignationCompliance==='noncompliant'" [class.muted]="!row.resignationCompliance">{{row.resignationDate?compliance(row.resignationCompliance):'—'}}</strong></td><td>{{insurance(row.socialSecurityStatus)}}</td></tr>}@empty{<tr><td colspan="8" class="empty">ไม่พบพนักงานตามช่วงวันที่และตัวกรองที่เลือก</td></tr>}
  </tbody><tfoot><tr><th colspan="8">รวม {{rows.length}} คน</th></tr></tfoot></table></div>}
 </main>

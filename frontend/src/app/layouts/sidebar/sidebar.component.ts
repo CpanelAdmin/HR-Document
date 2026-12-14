@@ -10,7 +10,7 @@ export class SidebarComponent{
  private router=inject(Router);
  openGroup=this.groupFor(this.router.url);
  constructor(){this.router.events.pipe(takeUntilDestroyed()).subscribe(event=>{if(event instanceof NavigationEnd)this.openGroup=this.groupFor(event.urlAfterRedirects);});}
- private groupFor(url:string){return /^\/app\/(memos|probation-assessments|employee-assessments|training-assessments|lateness)(\/|$|\?)/.test(url)?'assessments':url.startsWith('/app/reports')?'reports':/^\/app\/(translations|assessment-master|assessment-topics|permissions|recovery|document-catalog|templates)(\/|$|\?)/.test(url)?'admin':/^\/app\/(employees|leaves)(\/|$|\?)/.test(url)?'employees':'documents';}
+ private groupFor(url:string){return /^\/app\/(warnings|memos|probation-assessments|employee-assessments|training-assessments|lateness)(\/|$|\?)/.test(url)?'assessments':url.startsWith('/app/reports')?'reports':/^\/app\/(assessment-master|assessment-topics|permissions|recovery|document-catalog|templates)(\/|$|\?)/.test(url)?'admin':/^\/app\/(employees|leaves)(\/|$|\?)/.test(url)?'employees':'documents';}
  toggleGroup(group:string){this.openGroup=this.openGroup===group?'':group;}
 
  @Input() user:Employee|null=null;

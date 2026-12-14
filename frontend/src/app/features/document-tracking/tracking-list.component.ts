@@ -1,8 +1,9 @@
+import {SearchAutocompleteDirective} from '../../shared/autocomplete/search-autocomplete.directive';
 import {nextTableSort} from '../../shared/table-sort';
 import {ListStateService} from '../../core/services/list-state.service';
 import {DestroyRef} from '@angular/core';
 import {Component,inject} from '@angular/core';import {CommonModule} from '@angular/common';import {FormsModule} from '@angular/forms';import {Router,RouterLink,ActivatedRoute} from '@angular/router';import {TrackingService} from './tracking.service';
-@Component({standalone:true,imports:[CommonModule,FormsModule,RouterLink],templateUrl:'./tracking-list.component.html',styleUrl:'./tracking.css'})
+@Component({standalone:true,imports:[SearchAutocompleteDirective,CommonModule,FormsModule,RouterLink],templateUrl:'./tracking-list.component.html',styleUrl:'./tracking.css'})
 export class TrackingListComponent {
  constructor(){inject(ListStateService).bind(this,this.archive?'/app/document-archive':'/app/document-tracking',["query","department","category","receiptFilter","sortKey","direction"],inject(DestroyRef));void this.tracking.refresh();}
  router=inject(Router);route=inject(ActivatedRoute);

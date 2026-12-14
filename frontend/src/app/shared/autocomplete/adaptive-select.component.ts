@@ -10,11 +10,13 @@ export class AdaptiveSelectComponent implements OnChanges{
  @Input() forceAutocomplete=false;@Input() label='';@Input() placeholder='เลือกรายการ';@Input() value='';@Input() options:{value:string;label:string}[]=[];@Input() disabled=false;@Input() invalid=false;
  @Output() valueChange=new EventEmitter<string>();
  private emittedValue:string|undefined;
+ private editing=false;
  search=new FormControl('',{nonNullable:true});
  get labels(){return this.options.map(o=>o.label);}
- constructor(){this.search.valueChanges.pipe(takeUntilDestroyed()).subscribe(text=>{this.emittedValue=this.options.find(o=>o.label===text)?.value||'';this.valueChange.emit(this.emittedValue);});}
+ constructor(){this.search.valueChanges.pipe(takeUntilDestroyed()).subscribe(text=>{const match=this.options.find(o=>o.label===text);this.editing=!match;this.emittedValue=match?.value||'';this.valueChange.emit(this.emittedValue);});}
  ngOnChanges(changes:any){
-  if(changes.options||changes.value){const selected=this.options.find(o=>o.value===this.value);if(selected)this.search.setValue(selected.label,{emitEvent:false});else if(changes.value&&this.value!==this.emittedValue)this.search.setValue('',{emitEvent:false});}
+  if(changes.value&&this.value!==this.emittedValue)this.editing=false;
+  if((changes.options||changes.value)&&!this.editing){const selected=this.options.find(o=>o.value===this.value);if(selected)this.search.setValue(selected.label,{emitEvent:false});else if(changes.value&&this.value!==this.emittedValue)this.search.setValue('',{emitEvent:false});}
   if(this.disabled)this.search.disable({emitEvent:false});else this.search.enable({emitEvent:false});
  }
 }

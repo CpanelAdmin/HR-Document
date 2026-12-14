@@ -1,3 +1,4 @@
+import {SearchAutocompleteDirective} from '../../shared/autocomplete/search-autocomplete.directive';
 import {nextTableSort} from '../../shared/table-sort';
 import {Component,inject,ChangeDetectorRef} from '@angular/core';
 import {CommonModule} from '@angular/common';
@@ -5,7 +6,7 @@ import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
 import {Api} from '../../core/services/api.service';
 import {ReportEmployee,ReportRow,Metric,reportColumns,summarize} from './report-summary';
-@Component({standalone:true,imports:[CommonModule,FormsModule,RouterLink],templateUrl:'./reports.component.html',styleUrl:'./reports.component.css'})
+@Component({standalone:true,imports:[SearchAutocompleteDirective,CommonModule,FormsModule,RouterLink],templateUrl:'./reports.component.html',styleUrl:'./reports.component.css'})
 export class ReportsComponent {
  api=inject(Api);cd=inject(ChangeDetectorRef);loading=true;error='';example=false;availableMetrics:string[]=[];employees:ReportEmployee[]=[];records:ReportRow[]=[];columns=reportColumns;
  filters={query:'',department:'',from:'',to:'',onlyWithRecords:false};applied={...this.filters};sortKey='';direction:'asc'|'desc'='asc';detail:{employee:ReportEmployee;key:Metric}|null=null;
@@ -34,7 +35,7 @@ export class ReportsComponent {
  total(key:Metric){const values=this.rows.map(r=>r.values[key]);if(!this.example&&!this.availableMetrics.includes(key)&&['positive','negative','warning','leave','leaveDays'].includes(key))return null;return values.reduce<number>((sum,n)=>sum+(n||0),0);}
  scrollTable(element:HTMLElement,direction:number){element.scrollBy({left:direction*Math.max(240,element.clientWidth*0.65),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
  sort(key:string){const next=nextTableSort(key,this.sortKey||null,this.direction==='asc');this.sortKey=next.key||'';this.direction=next.ascending?'asc':'desc';}
- arrow(key:string){return this.sortKey===key?(this.direction==='asc'?'↑':'↓'):'↕';}
+ arrow(key:string){return this.sortKey===key?(this.direction==='asc'?'ascending':'descending'):'none';}
  ariaSort(key:string){return this.sortKey!==key?'none':this.direction==='asc'?'ascending':'descending';}
  apply(){if(this.invalidDates)return;this.applied={...this.filters};this.detail=null;}
  clear(){this.filters={query:'',department:'',from:'',to:'',onlyWithRecords:false};this.applied={...this.filters};this.detail=null;this.sortKey='';}

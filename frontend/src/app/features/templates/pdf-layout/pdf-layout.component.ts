@@ -1,3 +1,4 @@
+import {SearchAutocompleteDirective} from '../../../shared/autocomplete/search-autocomplete.directive';
 import {Component,inject,ChangeDetectorRef,ViewChild,ElementRef,OnDestroy,HostListener} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -12,7 +13,7 @@ import {CustomFieldInputsComponent} from '../../../shared/custom-fields/custom-f
 declare const TemplateEngine:any;
 interface NativeMark {id:string;target:string;page:number;left:number;top:number;width:number;height:number}
 interface Box {target:string;type:'overlay';source:string;label:string;page:number;left:number;top:number;width:number;maxHeight:number;size:number;x:number;y:number;rotation:number;custom?:{label:string;kind:CustomKind;required:boolean}}
-@Component({standalone:true,imports:[CommonModule,FormsModule,CustomFieldInputsComponent],templateUrl:'./pdf-layout.component.html',styleUrl:'./pdf-layout.component.css'})
+@Component({standalone:true,imports:[SearchAutocompleteDirective,CommonModule,FormsModule,CustomFieldInputsComponent],templateUrl:'./pdf-layout.component.html',styleUrl:'./pdf-layout.component.css'})
 export class PdfLayoutComponent implements OnDestroy {
  api=inject(Api);route=inject(ActivatedRoute);cd=inject(ChangeDetectorRef);sanitizer=inject(DomSanitizer);
  @ViewChild('canvas') canvas?:ElementRef<HTMLCanvasElement>;

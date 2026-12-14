@@ -1,3 +1,4 @@
+import {SearchAutocompleteDirective} from '../../../shared/autocomplete/search-autocomplete.directive';
 import {nextTableSort} from '../../../shared/table-sort';
 import {ListStateService} from '../../../core/services/list-state.service';
 import {DestroyRef} from '@angular/core';
@@ -6,7 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../../core/services/api.service';
 import { Employee } from '../../../core/models/employee.model';
-@Component({ standalone: true, imports: [FormsModule, RouterLink], templateUrl: './employee-list.component.html' })
+@Component({ standalone: true, imports:[SearchAutocompleteDirective,FormsModule, RouterLink], templateUrl: './employee-list.component.html' })
 export class EmployeeListComponent {
     api = inject(Api);
     cd = inject(ChangeDetectorRef);

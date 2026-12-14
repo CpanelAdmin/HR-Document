@@ -11,6 +11,6 @@ export function backRouteFor(url:string,canManageEmployees:boolean):string|null 
   if(parts[3])return '/app/employees/'+parts[2];
   return canManageEmployees?'/app/employees':null;
  }
- if(parts[2]&&['document-tracking','document-archive','permissions','recovery','templates','memos','leaves','employee-assessments','probation-assessments'].includes(page))return '/app/'+page;
+ if(parts[2]&&['document-tracking','document-archive','permissions','recovery','templates','memos','warnings','leaves','employee-assessments','probation-assessments'].includes(page))return '/app/'+page;
  return null;
 }

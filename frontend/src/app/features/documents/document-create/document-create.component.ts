@@ -1,3 +1,5 @@
+import {SearchAutocompleteDirective} from '../../../shared/autocomplete/search-autocomplete.directive';
+import {AdaptiveSelectComponent} from '../../../shared/autocomplete/adaptive-select.component';
 import {AssessmentRoundSelectComponent} from '../../employee-assessments/assessment-round-select.component';
 declare const AssessmentPrint:any;
 import {PageBackService} from '../../../core/services/page-back.service';
@@ -20,7 +22,7 @@ import {CustomFieldInputsComponent} from '../../../shared/custom-fields/custom-f
 interface PreviousDocument {id:string;number:string;templateId:string;title:string;kind:'pdf'|'docx';category:string;printedAt:string;printCount:number;status:string;changeRequestId?:string}
 declare const TemplateEngine: any;
 declare const docx: any;
-@Component({ standalone: true, imports: [CommonModule, FormsModule, AssessmentRoundSelectComponent, RouterLink, AutocompleteComponent,CustomFieldInputsComponent,WarningFormComponent,DocumentFormHeadingComponent], templateUrl: './document-create.component.html', styleUrl: './document-create.component.css' })
+@Component({ standalone: true, imports:[SearchAutocompleteDirective,AdaptiveSelectComponent, CommonModule, FormsModule, AssessmentRoundSelectComponent, RouterLink, AutocompleteComponent,CustomFieldInputsComponent,WarningFormComponent,DocumentFormHeadingComponent], templateUrl: './document-create.component.html', styleUrl: './document-create.component.css' })
 export class DocumentCreateComponent implements OnDestroy {
     pageBack=inject(PageBackService);
     validationSection='';
@@ -140,6 +142,8 @@ export class DocumentCreateComponent implements OnDestroy {
     resetChange() { this.warning=emptyWarning(); this.selectedRequests.clear();this.requestIds={};this.customValues={};this.customErrors=false; this.savedChangeLocked=false;this.savedChangeId='';this.savedPayload='';this.resetChoices();this.change={newDepartment:'',newPosition:'',newSalary:null,effectiveDate:'',reason:''}; }
     async loadDepartments() { if(!this.api.canManageEmployees)return;try { this.departmentOptions=await this.api.get<{name:string}[]>('/departments'); } catch(e){this.error=this.api.error(e);}finally{this.cd.markForCheck();} }
     validateChange() { if(!this.hasChanges)return;if(!this.api.canManageEmployees)throw Error('ไม่มีสิทธิ์จัดทำเอกสารการเปลี่ยนแปลง');this.validationSection='.change-document-form';if(!this.change.effectiveDate||!this.change.reason.trim())throw Error('ข้อมูลการเปลี่ยนแปลง: กรุณากรอก'+[!this.change.effectiveDate?'วันที่มีผล':'',!this.change.reason.trim()?'เหตุผล':''].filter(Boolean).join(' และ '));if(this.needs('department')&&!this.departmentOptions.some(d=>d.name===this.change.newDepartment))throw Error('กรุณาเลือกแผนกใหม่');if(this.needs('position')&&!this.change.newPosition.trim())throw Error('กรุณากรอกตำแหน่งใหม่');const n=this.change.newSalary;if(this.needs('salary')&&(n===null||!Number.isFinite(n)||n<0||n>999999999.99||Math.abs(n*100-Math.round(n*100))>0.00001))throw Error('กรุณากรอกเงินเดือนใหม่ให้ถูกต้อง'); }
+    get documentDepartmentOptions(){return [{value:'',label:'ทุกแผนก'},...this.departments.map(value=>({value,label:value}))];}
+    get documentCategoryOptions(){return [{value:'',label:'ทุกหมวดหมู่'},...this.categories.map(value=>({value,label:value}))];}
     department = '';
     category = '';
     selected = new Set<string>();
@@ -188,7 +192,7 @@ export class DocumentCreateComponent implements OnDestroy {
     get categories() { return [...new Set(this.templates.filter(t => !this.department || t.department === this.department).map(t => t.category).concat(this.api.canManageEmployees&&(!this.department||this.department==='งานบุคคล')?[this.leaveCatalog?.category||'การลา',...this.catalog.filter(c=>c.active).map(c=>c.category)]:[]))]; }
     get filtered() { return this.templates.filter(t => (!this.department || t.department === this.department) && (!this.category || t.category === this.category)).sort((a,b)=>a.category.localeCompare(b.category,'th')||a.title.localeCompare(b.title,'th')); }
     get chosen() { return this.templates.filter(t => this.selected.has(t.id)); }
-    toggle(id: string) { this.selected.has(id) ? this.selected.delete(id) : this.selected.add(id); }
+    toggle(id: string) {const item=this.templates.find(t=>t.id===id);if(item&&this.isWarning(item)){void this.router.navigate(['/app/warnings/new'],{queryParams:{employeeId:this.employee?.id||''}});return;} this.selected.has(id) ? this.selected.delete(id) : this.selected.add(id); }
     clear(refresh=true) { this.pageBack.clear(this); this.savedChangeLocked=false;this.savedChangeId='';this.savedPayload='';if(refresh)void this.loadSavedChanges();this.resetChoices();this.printMessage='';this.previewEpoch++; for (const o of this.outputs)
         URL.revokeObjectURL(o.url); this.outputs = []; this.error = ''; if(refresh)void this.loadPrevious(); }
     ngOnDestroy() { this.dismissToast();this.clear(false); }
