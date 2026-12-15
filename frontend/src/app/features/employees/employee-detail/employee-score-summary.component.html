@@ -1,0 +1,7 @@
+ <div class="overview-grid">
+  <article class="score-hero"><span>คะแนนสะสมสุทธิ</span><strong>{{score.rawScore>0?'+':''}}{{score.rawScore|number:'1.0-2'}}<small>คะแนน</small></strong><span class="status">{{score.pending?.length?'ข้อมูลยังไม่ครบ · ยอดเบื้องต้น':'คำนวณจากข้อมูลที่มีครบตามรอบ'}}</span><p>{{score.startDate|date:'dd/MM/yyyy'}} – {{score.endDate|date:'dd/MM/yyyy'}}</p></article>
+  <article class="metric positive"><span>คะแนนบวกสะสม</span><strong>+{{score.memoBonus|number:'1.0-2'}}</strong><p>จาก MEMO ชม</p><button type="button" (click)="historyRequested.emit('MEMO ชม')">ดูรายการ</button></article>
+  <article class="metric negative"><span>คะแนนหักสะสม</span><strong>−{{score.memoPenalty+score.deductionTotal|number:'1.0-2'}}</strong><p>MEMO ตำหนิและรายการหักอื่น ๆ</p><button type="button" (click)="historyRequested.emit('')">ดูประวัติ</button></article>
+ </div>
+
+ <section class="panel"><div class="section-heading"><h3>รายการที่มีผลต่อคะแนน</h3><span>ปี {{year+543}}</span></div><div class="breakdown-grid">@for(r of scoreBreakdown;track r.label){<article class="breakdown-item"><span>{{r.label}}</span><strong [class.negative]="r.points<0" [class.positive]="r.points>0">{{r.points===null?'รอข้อมูล':((r.points>0?'+':'')+(r.points|number:'1.0-2'))}}<small>{{r.points===null?'':'คะแนน'}}</small></strong><p>{{r.quantity}}</p></article>}</div></section>

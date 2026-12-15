@@ -1,36 +1,50 @@
-import {AdaptiveSelectComponent} from '../../../shared/autocomplete/adaptive-select.component';
-import {Component,inject,ChangeDetectorRef,Input,OnChanges,ElementRef} from '@angular/core';
-import {CommonModule} from '@angular/common';import {FormsModule} from '@angular/forms';import {Api} from '../../../core/services/api.service';
-@Component({selector:'app-personal-history',standalone:true,imports:[CommonModule,FormsModule,AdaptiveSelectComponent],templateUrl:'./personal-history.component.html',styleUrl:'./personal-history.component.css'})
-export class PersonalHistoryComponent implements OnChanges{@Input() employeeId="";get isOwn(){return this.employeeId===this.api.user()?.id;}ngOnChanges(){this.rows=[];this.showHistory=false;this.kind="";void this.load();}api=inject(Api);cd=inject(ChangeDetectorRef);score:any=null;scoreMessage='';year=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',year:'numeric'}).format(new Date()));years=Array.from({length:this.year-1999},(_,i)=>this.year-i);rows:any[]=[];
-get yearOptions(){return this.years.map(y=>({value:String(y),label:String(y+543)}));}
-selectYear(value:string){const year=Number(value);if(!value||!this.years.includes(year)||year===this.year)return;this.year=year;void this.load();}
-get scoreBreakdown(){const s=this.score;if(!s)return [];return [
-{label:'MEMO ชม',quantity:s.memoItems.filter((m:any)=>m.kind==='positive').length+' ครั้ง',points:s.memoBonus},
-{label:'MEMO ตำหนิ',quantity:s.memoItems.filter((m:any)=>m.kind==='negative').length+' ครั้ง',points:-s.memoPenalty},
-{label:'เตือนวาจา',quantity:s.verbalCount+' ครั้ง',points:-s.verbalDeduction},
-{label:'เตือนเป็นหนังสือ',quantity:s.writtenCount+' ครั้ง',points:-s.writtenDeduction},
-{label:'ลากิจ / ลาป่วย',quantity:s.leaveDays+' วัน',points:-s.leaveDeduction},
-{label:'ขาดงาน',quantity:(s.absenceDays??0)+' วัน',points:s.absenceDeduction===null?null:-s.absenceDeduction},
-{label:'มาสาย',quantity:(s.lateMinutes??(s.attendance?.latenessMonths??[]).reduce((sum:number,m:any)=>sum+(m.minutes??0),0))+' นาที',points:-(s.lateDeduction??0)}];}
-showHistory=false;kind='';page=1;
-get recent(){return this.rows.slice(0,4);}
-get latestAssessment(){return this.rows.find(r=>['ประเมินประจำปี','ประเมินผ่านโปร','ประเมินหลังสอน','ให้เกรด'].includes(r.kind));}
-selected:any=null;assessmentPage=1;
-get assessmentRows(){return this.rows.filter(r=>['ประเมินประจำปี','ประเมินผ่านโปร','ประเมินหลังสอน','ให้เกรด'].includes(r.kind));}
-get assessmentPages(){return Math.max(1,Math.ceil(this.assessmentRows.length/4));}
-get visibleAssessments(){return this.assessmentRows.slice((this.assessmentPage-1)*4,this.assessmentPage*4);}
-openDetail(row:any){this.selected=row;this.cd.detectChanges();this.host.nativeElement.querySelector<HTMLDialogElement>('dialog')?.showModal();}
-closeDetail(){this.host.nativeElement.querySelector<HTMLDialogElement>('dialog')?.close();this.selected=null;}
-host=inject<ElementRef<HTMLElement>>(ElementRef);
-openHistory(kind=''){this.kind=kind;this.page=1;this.showHistory=true;this.cd.detectChanges();const history=this.host.nativeElement.querySelector<HTMLElement>('.history-section');history?.scrollIntoView({behavior:'smooth',block:'start'});history?.focus({preventScroll:true});}
-loading=true;error='';get kinds(){return [...new Set(this.rows.map(r=>r.kind))];}get filtered(){return this.rows.filter(r=>!this.kind||r.kind===this.kind);}get pages(){return Math.max(1,Math.ceil(this.filtered.length/10));}get visible(){return this.filtered.slice((this.page-1)*10,this.page*10);}json(value:string){try{return JSON.parse(value);}catch{return {};}}async load(){this.loading=true;this.error='';this.score=null;try{const d=await this.api.get<any>('/personal-history?year='+this.year+'&employeeId='+encodeURIComponent(this.employeeId));this.score=d.score;this.scoreMessage=d.scoreMessage;this.page=1;const rows:any[]=[];const add=(key:string,date:string,kind:string,text:string)=>{const row={key,date,kind,text,fields:[] as any[],items:[] as any[],reviewers:[] as any[],pending:[] as string[]};rows.push(row);return row;};for(const m of d.memos)add(m.id,m.date,m.kind==='positive'?'MEMO ชม':'MEMO ตำหนิ',m.topic+'\n'+m.details);for(const w of d.warnings){const m=this.json(w.warningJson);add(w.id,m.date,'ใบเตือน',w.number+' · '+m.documentType+'\n'+m.rule+' '+m.ruleTitle+'\n'+m.detail+(w.receiptStatus==='cancelled'?'\nยกเลิกแล้ว':''));}for(const l of d.leaves)add(l.id,l.startDate,'การลาและขาดงาน',l.leaveType+' · '+l.startDate+' – '+l.endDate+' · '+l.totalDays+' วัน\n'+l.note);for(const a of d.attendance)add('attendance'+a.month,a.month,'ข้อมูลรายเดือน','มาสาย '+(a.lateCount??0)+' ครั้ง · '+(a.lateMinutes??0)+' นาที\nขาดงาน '+(a.absentDays??'—')+' · ลาป่วย '+(a.sickDays??'—')+' · ลากิจ '+(a.personalDays??'—')+' วัน');for(const a of d.assessments){const r=this.json(a.snapshotJson);add(a.id,a.endDate,a.assessmentType==='probation'?'ประเมินผ่านโปร':'ประเมินประจำปี',a.startDate+' – '+a.endDate+'\nคะแนนรวม '+(r.totalScore??'—')+' · MEMO บวก '+(r.memoBonus??0)+' · MEMO หัก '+(r.memoPenalty??0)+' · หักอื่น ๆ '+(r.deductionTotal??0));}for(const a of d.training){if(a.trainerSavedAt){const r=this.json(a.scoreSnapshotJson);add(a.id+'trainer',a.period,'ประเมินหลังสอน','คะแนนรวม '+(r.totalScore??'—')+' · MEMO บวก '+(r.memoBonus??0)+' · MEMO หัก '+(r.memoPenalty??0)+' · หักอื่น ๆ '+(r.deductionTotal??0)+'\n'+a.notes+(a.notesThai?'\n'+a.notesThai:''));}if(a.gradeSavedAt){const r=this.json(a.gradeSummaryJson);add(a.id+'grade',a.period,'ให้เกรด','เกรด '+(r.letter||a.grade||'—')+' · คะแนน '+(r.total??'—')+'\n'+a.gradeNotes);}}for(const row of rows){
-const a=d.assessments.find((x:any)=>x.id===row.key);
-if(a){const r=this.json(a.snapshotJson);row.items=r.items??[];row.reviewers=r.reviewers??[];row.pending=r.pending??[];row.fields=[{label:'ช่วงประเมิน',value:a.startDate+' – '+a.endDate},{label:'คะแนนรวม',value:r.totalScore??'—'},{label:'คะแนนจากผู้ประเมิน',value:r.baseScore??'—'},{label:'MEMO ชม / ตำหนิ',value:(r.memoBonus??0)+' / −'+(r.memoPenalty??0)},{label:'คะแนนหักอื่น ๆ',value:r.deductionTotal??0},{label:'ความเห็นเพิ่มเติม',value:r.details||'—'},{label:'ผู้บันทึก',value:a.recordedByName||'—'}];}
-const t=d.training.find((x:any)=>row.key===x.id+'trainer'||row.key===x.id+'grade');
-if(t){const grade=row.key.endsWith('grade'),topics=this.json(grade?t.gradeCriteriaJson:t.criteriaJson),scores=this.json(grade?t.gradeItemsJson:t.topicScoresJson);row.items=(Array.isArray(topics)?topics:[]).map((c:any,i:number)=>({...c,scores:[grade?(Array.isArray(scores)?scores.find((x:any)=>x.criterionId===c.id)?.score:null):(Array.isArray(scores)?scores[i]:t.scores?.[i])],details:''}));row.fields=[{label:'รอบประเมิน',value:t.period},{label:grade?'หัวหน้างานผู้ให้เกรด':'ผู้บันทึกผล',value:grade?t.gradeEmployeeName:t.recordedByName},{label:'ความเห็น',value:(grade?t.gradeNotes:t.notes)||'—'}];if(!grade&&t.notesThai)row.fields.push({label:'คำแปลไทย',value:t.notesThai});row.pending=grade?[]:(this.json(t.scoreSnapshotJson).pending??[]);}
-const m=d.memos.find((x:any)=>x.id===row.key);if(m)row.fields=[{label:'หัวข้อ',value:m.topic},{label:'รายละเอียด',value:m.details||'—'},{label:'ผู้บันทึก',value:m.recordedByName||'—'}];
-const w=d.warnings.find((x:any)=>x.id===row.key);if(w){const v=this.json(w.warningJson);row.fields=[{label:'เลขเอกสาร',value:w.number},{label:'ประเภทใบเตือน',value:v.documentType},{label:'กฎที่เกี่ยวข้อง',value:(v.rule??'')+' '+(v.ruleTitle??'')},{label:'สาเหตุ / ความผิด',value:v.detail||'—'},{label:'มาตรการทางวินัย',value:v.penaltyClause||'—'},{label:'สถานะ',value:w.receiptStatus==='cancelled'?'ยกเลิกแล้ว':'บันทึกแล้ว'}];}
-const l=d.leaves.find((x:any)=>x.id===row.key);if(l)row.fields=[{label:'ประเภท',value:l.leaveType},{label:'ตั้งแต่วันที่',value:l.startDate},{label:'ถึงวันที่',value:l.endDate},{label:'จำนวนวัน',value:l.totalDays},{label:'หมายเหตุ',value:l.note||'—'}];
-const at=d.attendance.find((x:any)=>'attendance'+x.month===row.key);if(at)row.fields=[{label:'เดือน',value:at.month},{label:'มาสาย (ครั้ง)',value:at.lateCount??0},{label:'มาสาย (นาที)',value:at.lateMinutes??0},...([['Absent','ขาดงาน'],['Sick','ลาป่วย'],['Personal','ลากิจ'],['Vacation','พักร้อน'],['Unpaid','หยุดไม่จ่ายค่าจ้าง'],['Ordination','ลาบวช']].map(([key,label])=>({label:label+' (วัน)',value:at[key[0].toLowerCase()+key.slice(1)+'Days']??'ยังไม่มีข้อมูล'})))];
-}this.assessmentPage=1;this.rows=rows.sort((a,b)=>(b.date||'').localeCompare(a.date||''));}catch(e){this.error=this.api.error(e);}finally{this.loading=false;this.cd.markForCheck();}}}
+import { Component, inject, ChangeDetectorRef, Input, OnChanges, ViewChild } from '@angular/core';
+import { AdaptiveSelectComponent } from '../../../shared/autocomplete/adaptive-select.component';
+import { Api } from '../../../core/services/api.service';
+import { EmployeeScoreSummaryComponent } from './employee-score-summary.component';
+import { EmployeeAssessmentHistoryComponent } from './employee-assessment-history.component';
+import { EmployeeHistoryListComponent } from './employee-history-list.component';
+import { EmployeeHistoryDialogComponent } from './employee-history-dialog.component';
+import { HistoryRow, mapPersonalHistory } from './personal-history.mapper';
+@Component({ selector: 'app-personal-history', standalone: true, imports: [AdaptiveSelectComponent, EmployeeScoreSummaryComponent, EmployeeAssessmentHistoryComponent, EmployeeHistoryListComponent, EmployeeHistoryDialogComponent], templateUrl: './personal-history.component.html', styleUrl: './personal-history.component.css' })
+export class PersonalHistoryComponent implements OnChanges {
+    @Input()
+    employeeId = '';
+    @ViewChild(EmployeeHistoryListComponent)
+    history?: EmployeeHistoryListComponent;
+    @ViewChild(EmployeeHistoryDialogComponent)
+    dialog?: EmployeeHistoryDialogComponent;
+    api = inject(Api);
+    cd = inject(ChangeDetectorRef);
+    score: any = null;
+    scoreMessage = '';
+    rows: HistoryRow[] = [];
+    loading = true;
+    error = '';
+    private requestId = 0;
+    year = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Bangkok', year: 'numeric' }).format(new Date()));
+    years = Array.from({ length: this.year - 1999 }, (_, i) => this.year - i);
+    get isOwn() { return this.employeeId === this.api.user()?.id; }
+    get yearOptions() { return this.years.map(y => ({ value: String(y), label: String(y + 543) })); }
+    ngOnChanges() { this.dialog?.closeDetail(); this.history?.reset(); this.rows = []; void this.load(); }
+    selectYear(value: string) { const year = Number(value); if (!value || !this.years.includes(year) || year === this.year)
+        return; this.year = year; void this.load(); }
+    async load() { const request = ++this.requestId; this.loading = true; this.error = ''; this.score = null; try {
+        const d = await this.api.get<any>('/personal-history?year=' + this.year + '&employeeId=' + encodeURIComponent(this.employeeId));
+        if (request !== this.requestId)
+            return;
+        this.score = d.score;
+        this.scoreMessage = d.scoreMessage;
+        this.rows = mapPersonalHistory(d);
+    }
+    catch (e) {
+        if (request === this.requestId)
+            this.error = this.api.error(e);
+    }
+    finally {
+        if (request === this.requestId) {
+            this.loading = false;
+            this.cd.markForCheck();
+        }
+    } }
+}

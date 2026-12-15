@@ -47,12 +47,24 @@ public static class EmployeeAssessmentEndpoints {
  var criteria=await db.Set<AssessmentCriterion>().AsNoTracking().Where(c=>c.AssessmentType==input.AssessmentType).OrderBy(c=>c.Id).ToListAsync();if(criteria.Count==0||input.Items==null||input.Items.Count!=criteria.Count||input.Items.Select(x=>x.CriterionId).Distinct().Count()!=criteria.Count)throw new ArgumentException("กรุณาให้คะแนนทุกหัวข้อ");
  foreach(var item in input.Items){var c=criteria.Find(c=>c.Id==item.CriterionId);if(c==null||item.Scores==null||item.Scores.Count!=reviewers.Count||item.Scores.Any(x=>x==null||x<0||x>c.MaxScore)||(item.Details?.Length??0)>2000)throw new ArgumentException("คะแนนแต่ละหัวข้อต้องครบและไม่เกินคะแนนเต็ม");}
  var totals=Enumerable.Range(0,reviewers.Count).Select(i=>input.Items.Sum(x=>x.Scores[i]!.Value)).ToArray();var baseScore=Math.Round(totals.Average(),2);
- var memos=await db.Set<MemoRecord>().AsNoTracking().Where(m=>m.EmployeeId==input.EmployeeId&&string.Compare(m.Date,input.StartDate)>=0&&string.Compare(m.Date,input.EndDate)<=0).OrderBy(m=>m.Date).ToListAsync();var topics=await db.Set<MemoTopic>().AsNoTracking().ToListAsync();
- var memoItems=memos.Select(m=>{var weight=rules.Memo.Single(x=>x.TopicId==m.TopicId);return new {m.Id,m.Date,m.Kind,topic=topics.Single(t=>t.Id==m.TopicId).Name,m.Details,points=m.Kind=="positive"?weight.Positive:-weight.Negative};}).ToList();var bonus=memoItems.Where(x=>x.Kind=="positive").Sum(x=>x.points);var penalty=-memoItems.Where(x=>x.Kind=="negative").Sum(x=>x.points);
- var attendance=await AssessmentAttendance.Calculate(input.EmployeeId,start,end,rules,db);var leaveDays=attendance.LeaveDays;var leaveDeduction=attendance.LeaveDeduction;
- var warnings=await db.Set<IssuedDocument>().AsNoTracking().Where(d=>d.EmployeeKey==input.EmployeeId&&d.ReceiptStatus!="cancelled"&&d.WarningJson!="").Select(d=>d.WarningJson).ToListAsync();int verbal=0,written=0;foreach(var json in warnings){try{using var doc=JsonDocument.Parse(json);var root=doc.RootElement;var day=DateOnly.Parse(root.GetProperty("date").GetString()!);if(day<start||day>end)continue;var kind=root.TryGetProperty("warningKind",out var warningKind)?warningKind.GetString():root.GetProperty("documentType").GetString();if((kind=="verbal"||kind=="บันทึกการตักเตือนเป็นวาจา"))verbal++;if((kind=="written"||kind=="บันทึกการตักเตือนเป็นหนังสือ"))written++;}catch{}}
- var pending=attendance.Pending;var lateMinutes=attendance.LateMinutes;var lateDeduction=attendance.LateDeduction;
- var verbalDeduction=verbal*rules.VerbalPoints;var writtenDeduction=written*rules.WrittenPoints;var deductions=(attendance.AbsenceDeduction??0)+leaveDeduction+verbalDeduction+writtenDeduction+(lateDeduction??0);var raw=baseScore+bonus-penalty-deductions;var total=rules.FloorAtZero?Math.Max(0,raw):raw;if(rules.MaximumScore!=null)total=Math.Min(total,rules.MaximumScore.Value);
+ var adjustment=await AssessmentScoreCalculation.Calculate(input.EmployeeId,start,end,baseScore,rules,db);
+ var memoItems=adjustment.memoItems;
+ var bonus=adjustment.bonus;
+ var penalty=adjustment.penalty;
+ var attendance=adjustment.attendance;
+ var leaveDays=adjustment.leaveDays;
+ var leaveDeduction=adjustment.leaveDeduction;
+ var verbal=adjustment.verbal;
+ var written=adjustment.written;
+ var verbalDeduction=adjustment.verbalDeduction;
+ var writtenDeduction=adjustment.writtenDeduction;
+ var lateMinutes=adjustment.lateMinutes;
+ var lateDeduction=adjustment.lateDeduction;
+ var deductions=adjustment.deductions;
+ var pending=adjustment.pending;
+ var raw=adjustment.raw;
+ var total=adjustment.total;
+
  return new{input.AssessmentType,employee=new{employee.Id,employee.EmployeeCode,employee.FullName,employee.Department,employee.Position,employee.ProbationStatusId},input.StartDate,input.EndDate,ruleVersion,rules,reviewers=input.ReviewerIds.Select(id=>new{id,name=reviewers.Single(r=>r.Id==id).FullName}).ToList(),items=criteria.Select(c=>new{c.Id,c.Name,c.Description,c.MaxScore,scores=input.Items.Single(x=>x.CriterionId==c.Id).Scores,details=input.Items.Single(x=>x.CriterionId==c.Id).Details}),totals,baseScore,memoItems,memoBonus=bonus,memoPenalty=penalty,leaveDays,leaveDeduction,verbalCount=verbal,writtenCount=written,verbalDeduction,writtenDeduction,lateMinutes,lateDeduction,attendance,absenceDays=attendance.AbsenceDays,absenceDeduction=attendance.AbsenceDeduction,deductionTotal=deductions,pending,rawScore=raw,totalScore=total,input.Details};
  }
 }
