@@ -17,6 +17,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EmployeeFieldsComponent } from '../../../shared/employee-fields/employee-fields.component';
 @Component({ standalone: true, imports: [PersonalHistoryComponent,ProbationStatusComponent,ForeignEmployeeFieldsComponent,ForeignWorkerComponent,LeavesComponent,EmploymentHistoryComponent,EmployeeActivityComponent,CommonModule, ReactiveFormsModule, EmployeeFieldsComponent], templateUrl: './employee-detail.component.html' })
 export class EmployeeDetailComponent {
+    activeTab:'dashboard'|'profile'='dashboard';
     cd = inject(ChangeDetectorRef);
     api = inject(Api);
     route = inject(ActivatedRoute);
