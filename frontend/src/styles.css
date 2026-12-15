@@ -160,3 +160,7 @@ dialog thead th{position:sticky;top:0!important;z-index:2;background:#e8f3f1}
 dialog td{overflow-wrap:anywhere}
 .leave-dialog-body{min-height:0}
 @media(max-width:600px){.app-popup-head{padding:14px 16px;gap:10px}.app-popup-head h2,.app-popup-head h3{font-size:16px}.app-popup-body{padding:16px}}
+
+.employee-tabs{display:flex;gap:8px;margin:0 0 24px;border-bottom:1px solid #d7e5e1;padding-bottom:12px}.employee-tabs button{min-width:140px;background:transparent;border-color:transparent;font-weight:400}.employee-tabs button.active{background:#16766b;border-color:#16766b;color:white}.employee-tabs+div[hidden],.employee-tabs~div[hidden]{display:none!important}@media(max-width:600px){.employee-tabs button{flex:1;min-width:0}}
+
+.probation-name-label{font-size:.85em;font-weight:400;color:#976117}

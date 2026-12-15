@@ -17,7 +17,7 @@ public static class ScreenAccess {
  public static async Task Apply(HttpContext c,RequestDelegate next){
  if(!c.Request.Path.StartsWithSegments("/api")||c.User.Identity?.IsAuthenticated!=true||c.User.IsInRole("Admin")){await next(c);return;}
  var path=c.Request.Path.Value!.TrimEnd('/');var uid=c.User.FindFirstValue(ClaimTypes.NameIdentifier)!;var read=HttpMethods.IsGet(c.Request.Method)||HttpMethods.IsHead(c.Request.Method);
- if(path=="/api/auth/me"||path=="/api/auth/logout"||path=="/api/auth/screen-access"||path=="/api/personal-history"||read&&path=="/api/departments"||c.Request.Method=="PUT"&&path=="/api/employees/"+uid){await next(c);return;}
+ if(path=="/api/auth/me"||path=="/api/auth/logout"||path=="/api/auth/screen-access"||path=="/api/personal-history"||read&&(path=="/api/departments"||path=="/api/probation-statuses")||c.Request.Method=="PUT"&&path=="/api/employees/"+uid){await next(c);return;}
  var db=c.RequestServices.GetRequiredService<DocflowDb>();var row=await db.Set<UserScreenAccess>().AsNoTracking().FirstOrDefaultAsync(x=>x.Id==uid);var grants=Parse(row?.GrantsJson);
  bool Can(params string[] keys)=>keys.Any(k=>grants.TryGetValue(k,out var mode)&&(read||mode=="write"));
  JsonElement body=default;if(!read&&c.Request.ContentType?.Contains("application/json")==true){c.Request.EnableBuffering();try{using var doc=await JsonDocument.ParseAsync(c.Request.Body);body=doc.RootElement.Clone();}catch(JsonException){c.Response.StatusCode=400;return;}finally{c.Request.Body.Position=0;}}

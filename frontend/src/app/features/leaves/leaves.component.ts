@@ -29,7 +29,7 @@ export class LeavesComponent implements OnChanges,OnDestroy{
 
  api=inject(Api);cd=inject(ChangeDetectorRef);employees:Employee[]=[];records:Leave[]=[];busy=false;error='';message='';query='';editing=false;detail:Leave|null=null;
  employeeId='';leaveType='ลากิจ';start='';end='';note='';days:Day[]=[];generatedRange='';bulk='full';operation='';fingerprint='';
- kinds=[{key:'full',label:'เต็มวัน',units:1},{key:'morning',label:'ครึ่งวันเช้า',units:.5},{key:'afternoon',label:'ครึ่งวันบ่าย',units:.5},{key:'holiday',label:'วันหยุด / ไม่นับวัน',units:0}];types=['ลากิจ','ลาป่วย','ลาพักร้อน','ลาอื่น ๆ'];
+ kinds=[{key:'full',label:'เต็มวัน',units:1},{key:'morning',label:'ครึ่งวันเช้า',units:.5},{key:'afternoon',label:'ครึ่งวันบ่าย',units:.5},{key:'holiday',label:'วันหยุด / ไม่นับวัน',units:0}];types=['ลาป่วย','ลากิจ','พักร้อน','ลาบวช','หยุดไม่จ่ายค่าจ้าง'];
  get isAbsence(){return this.leaveType==='ขาดงาน';}
  router=inject(Router);
  newAbsence(){void this.router.navigate(['/app/leaves/new'],{queryParams:{employeeId:this.employee?.id,type:'ขาดงาน'}});}
