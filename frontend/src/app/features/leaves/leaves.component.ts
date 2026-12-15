@@ -1,3 +1,4 @@
+import {SearchAutocompleteDirective} from '../../shared/autocomplete/search-autocomplete.directive';
 import {nextTableSort} from '../../shared/table-sort';
 import {Router} from '@angular/router';
 import {Component,inject,ChangeDetectorRef,Input,Output,EventEmitter,OnChanges,OnDestroy,ViewChild,ElementRef} from '@angular/core';
@@ -7,7 +8,7 @@ type LeaveSortKey='employeeName'|'leaveType'|'startDate'|'totalDays'|'files';
 interface Day{date:string;kind:string;selected?:boolean;units?:number}
 interface Attachment{id:string;name:string;contentType:string;createdAt:string;uploadedBy:string}
 interface Leave{files:Attachment[];id:string;employeeId:string;employeeCode:string;employeeName:string;leaveType:string;startDate:string;endDate:string;note:string;totalDays:number;createdAt:string;createdByName:string;days:Day[]}
-@Component({selector:'app-employee-leaves',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./leaves.component.html',styleUrl:'./leaves.component.css'})
+@Component({selector:'app-employee-leaves',standalone:true,imports:[SearchAutocompleteDirective,CommonModule,FormsModule],templateUrl:'./leaves.component.html',styleUrl:'./leaves.component.css'})
 export class LeavesComponent implements OnChanges,OnDestroy{
  @Input() employee:Employee|null=null;
  @Input() initialType='ลากิจ'; @Input() detailOnly=false; @Input() standaloneForm=false; @Output() filesChanged=new EventEmitter<void>(); @Input() composer=false; @Output() created=new EventEmitter<string>(); @Output() absenceCreated=new EventEmitter<string>(); @Output() cancelled=new EventEmitter<void>();

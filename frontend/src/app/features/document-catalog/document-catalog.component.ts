@@ -1,7 +1,8 @@
+import {SearchAutocompleteDirective} from '../../shared/autocomplete/search-autocomplete.directive';
 import {ListStateService} from '../../core/services/list-state.service';
 import {DestroyRef} from '@angular/core';
 import {Component,inject,ChangeDetectorRef} from '@angular/core';import {FormsModule} from '@angular/forms';import {RouterLink} from '@angular/router';import {Api} from '../../core/services/api.service';import {DocumentCatalog,DOCUMENT_SOURCES,DOCUMENT_WORKFLOWS} from '../../core/models/document-catalog.model';
-@Component({standalone:true,imports:[FormsModule,RouterLink],templateUrl:'./document-catalog.component.html',styleUrl:'./document-catalog.component.css'})
+@Component({standalone:true,imports:[SearchAutocompleteDirective,FormsModule,RouterLink],templateUrl:'./document-catalog.component.html',styleUrl:'./document-catalog.component.css'})
 export class DocumentCatalogComponent {
  api=inject(Api);cd=inject(ChangeDetectorRef);rows:DocumentCatalog[]=[];templates:any[]=[];sources=DOCUMENT_SOURCES;workflows=DOCUMENT_WORKFLOWS;query='';category='';source='';audience='';error='';message='';loading=true;busy=false;draft:DocumentCatalog|null=null;
  constructor(){inject(ListStateService).bind(this,'/app/document-catalog',["query","category","source","audience"],inject(DestroyRef));void this.load();}

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 public record AccessRoleInput(string Role,string[] ExpectedRoles);
 public static class AccessEndpoints {
- public static readonly string[] Roles=["Employee","HR","EmployeeManager","Admin"];
+ public static readonly string[] Roles=["Employee","HR","Admin","CEO"];
  public static void MapAccessEndpoints(this WebApplication app){
   var group=app.MapGroup("/api/admin/access-users").RequireAuthorization(p=>p.RequireRole("Admin"));
   group.MapGet("",async(DocflowDb db)=>{
@@ -26,7 +26,7 @@ public static class AccessEndpoints {
    var target=await users.FindByIdAsync(id);if(target==null)return Results.NotFound();
    var before=(await users.GetRolesAsync(target)).Order().ToArray();
    if(!before.SequenceEqual(input.ExpectedRoles.Distinct().Order()))return Results.Conflict(new{message="สิทธิ์ถูกเปลี่ยนโดยผู้ดูแลคนอื่นแล้ว กรุณาโหลดข้อมูลใหม่"});
-   var after=(input.Role=="Employee"?new[]{"Employee"}:new[]{"Employee",input.Role}).Order().ToArray();
+   var after=(input.Role=="Employee"?new[]{"Employee"}:input.Role=="CEO"?new[]{"Employee","CEO","Admin"}:new[]{"Employee",input.Role}).Order().ToArray();
    if(before.SequenceEqual(after))return Results.Ok(new{roles=before});
    if(before.Contains("Admin")&&!after.Contains("Admin")){
     var admins=await users.GetUsersInRoleAsync("Admin");if(admins.Count<=1)return Results.Conflict(new{message="ระบบต้องมีผู้ดูแลอย่างน้อย 1 คน"});

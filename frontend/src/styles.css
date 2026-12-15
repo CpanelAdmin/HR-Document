@@ -137,3 +137,26 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 @media(max-width:600px){.app-pagination{gap:8px}.app-pagination>label{gap:8px}.app-pagination .page-buttons{gap:8px}}
 
 input.score-invalid{border-color:#c43b32!important;background:#fff4f2!important}.score-error{display:block;color:#b83228!important;margin-top:6px}
+
+/* Shared table sorting indicator: muted chevrons, active direction in teal. */
+.table-sort-icon{display:inline-block!important;position:relative;flex:0 0 12px;width:12px;height:18px;margin-left:6px;vertical-align:middle;color:#a9b8ba}
+.table-sort-icon::before,.table-sort-icon::after{content:'';position:absolute;left:3px;width:5px;height:5px;border-top:1.5px solid currentColor;border-left:1.5px solid currentColor}
+.table-sort-icon::before{top:3px;transform:rotate(45deg)}
+.table-sort-icon::after{bottom:3px;transform:rotate(225deg)}
+.table-sort-icon[data-direction=ascending]::before,.table-sort-icon[data-direction=descending]::after{color:#16766b;border-width:2px}
+.table-sort-icon[data-direction=ascending]::after,.table-sort-icon[data-direction=descending]::before{opacity:.25}
+
+.search-suggestions-menu{position:fixed;z-index:10000;background:white;border:1px solid #cbded9;border-radius:8px;box-shadow:0 8px 24px #123e4026;overflow:auto;padding:4px}.search-suggestions-menu[hidden]{display:none}.search-suggestions-menu>[role=option]{padding:10px 12px;cursor:pointer;white-space:normal;overflow-wrap:anywhere}.search-suggestions-menu>[role=option]:hover,.search-suggestions-menu>[aria-selected=true]{background:#e8f4ef;color:#126d60}select[appSearchableSelect][hidden]{display:none!important}.searchable-select-input{width:100%;min-width:0}
+
+/* Shared popup layout: only the body scrolls; close controls stay visible. */
+dialog.app-popup{padding:0!important;overflow:hidden!important;max-height:calc(100dvh - 32px);max-width:calc(100vw - 32px);color:inherit;background:#fff}
+dialog.app-popup[open]{display:flex;flex-direction:column}
+.app-popup-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;border-bottom:1px solid #dce7e6;background:#fff;flex-shrink:0;margin:0}
+.app-popup-head h2,.app-popup-head h3{margin:0;font-size:19px;min-width:0;overflow-wrap:anywhere}
+.app-popup-head>button{flex-shrink:0;width:42px;height:42px;padding:0;font-size:24px;line-height:1}
+.app-popup-body{min-height:0;padding:24px;overflow:auto;overscroll-behavior:contain}
+dialog table{border-collapse:separate!important;border-spacing:0}
+dialog thead th{position:sticky;top:0!important;z-index:2;background:#e8f3f1}
+dialog td{overflow-wrap:anywhere}
+.leave-dialog-body{min-height:0}
+@media(max-width:600px){.app-popup-head{padding:14px 16px;gap:10px}.app-popup-head h2,.app-popup-head h3{font-size:16px}.app-popup-body{padding:16px}}

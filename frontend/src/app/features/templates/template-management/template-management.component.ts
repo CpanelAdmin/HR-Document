@@ -1,3 +1,4 @@
+import {SearchAutocompleteDirective} from '../../../shared/autocomplete/search-autocomplete.directive';
 import {ActivatedRoute} from '@angular/router';
 import {DocumentCatalog} from '../../../core/models/document-catalog.model';
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
@@ -7,7 +8,7 @@ import { Api } from '../../../core/services/api.service';
 import { Template } from '../../../core/models/template.model';
 import { TEMPLATE_FIELDS as fields } from '../template-fields';
 declare const TemplateEngine: any;
-@Component({ standalone: true, imports: [FormsModule,RouterLink], templateUrl: './template-management.component.html' })
+@Component({ standalone: true, imports:[SearchAutocompleteDirective,FormsModule,RouterLink], templateUrl: './template-management.component.html' })
 export class TemplateManagementComponent {
     cd = inject(ChangeDetectorRef);
     api = inject(Api);
@@ -28,6 +29,7 @@ export class TemplateManagementComponent {
     cancelEdit() { this.editingId=null;this.title='';this.file=null;this.mappings=[];this.changeType='general'; }
     title = '';
     department = '';
+    get categorySuggestions(){return [...new Set([...this.templates,...this.catalog].map(t=>t.category))];}
     category = '';
     available = false;
     file: File | null = null;

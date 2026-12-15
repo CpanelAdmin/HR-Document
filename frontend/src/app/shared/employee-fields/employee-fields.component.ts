@@ -1,10 +1,11 @@
+import {SearchAutocompleteDirective} from '../autocomplete/search-autocomplete.directive';
 import { AutocompleteComponent } from '../autocomplete/autocomplete.component';
 import { NATIONALITY_OPTIONS, ETHNICITY_OPTIONS } from './personal-reference-options';
 import { Component, Input, inject, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Api } from '../../core/services/api.service';
 let nextLookupId = 0;
-@Component({ selector: 'app-employee-fields', standalone: true, imports: [ReactiveFormsModule, AutocompleteComponent], templateUrl: './employee-fields.component.html' })
+@Component({ selector: 'app-employee-fields', standalone: true, imports: [SearchAutocompleteDirective,ReactiveFormsModule, AutocompleteComponent], templateUrl: './employee-fields.component.html' })
 export class EmployeeFieldsComponent implements OnDestroy {
     @Input() foreignWorker=false;
     @Input({ required: true }) form!: FormGroup;
@@ -18,6 +19,7 @@ export class EmployeeFieldsComponent implements OnDestroy {
     readonly nationalityOptions = NATIONALITY_OPTIONS;
     readonly ethnicityOptions = ETHNICITY_OPTIONS;
     managers: { name: string }[] = [];
+    get managerOptions(){return this.managers.map(m=>m.name);}
     managerLoading = false;
     managerError = '';
     api = inject(Api);

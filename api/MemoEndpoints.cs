@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 public class MemoTopic {
+ public string Kind {get;set;}="legacy";
  [Key] public int Id {get;set;} public int Version {get;set;} public DateTime? CreatedAt {get;set;} public DateTime? UpdatedAt {get;set;} public string Name {get;set;}="";public string NameMy {get;set;}="";public string DescriptionMy {get;set;}="";
  public string PositiveExample {get;set;}="";public string NegativeExample {get;set;}="";public string EvaluationTopics {get;set;}="";
 }
@@ -20,6 +21,7 @@ public static class MemoEndpoints {
   group.MapPut("/{id:guid}",async(Guid id,MemoInput input,DocflowDb db,ClaimsPrincipal actor)=>{
    if(id==Guid.Empty||string.IsNullOrWhiteSpace(input.EmployeeId)||!DateOnly.TryParseExact(input.Date,"yyyy-MM-dd",out _)||input.Kind is not ("positive" or "negative")||(input.Details?.Length??0)>4000||input.Version<0)return Results.BadRequest(new{message="กรุณากรอกข้อมูลที่ * ให้ครบ และระบุวันที่ให้ถูกต้อง"});
    var topic=await db.Set<MemoTopic>().FindAsync(input.TopicId);if(topic==null)return Results.BadRequest(new{message="กรุณาเลือกหัวข้อ MEMO จากรายการ"});
+   if(topic.Kind!=input.Kind && !(topic.Kind=="legacy" && await db.Set<MemoRecord>().AnyAsync(m=>m.Id==id&&m.TopicId==input.TopicId&&m.Kind==input.Kind)))return Results.BadRequest(new{message="หัวข้อ MEMO ไม่ตรงกับประเภทที่เลือก"});
    var employee=await db.Users.FindAsync(input.EmployeeId);if(employee==null)return Results.BadRequest(new{message="ไม่พบพนักงาน"});
    await using var tx=await db.Database.BeginTransactionAsync();await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtext({id.ToString()}))");
    var row=await db.Set<MemoRecord>().FindAsync(id);

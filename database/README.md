@@ -123,3 +123,17 @@ Apply database/044_independent_supervisor_grades.sql after 043 before starting t
 Local (127.0.0.1:55439/docflow): migration applied, schema exported, API/frontend builds passed, integration test passed for unassigned Myanmar candidates, independent grade save/read, duplicate rejection, Thai-target rejection and Trainer authorization. Dev170: pending after pull. Production: not deployed. Run against each approved target: `psql "$env:TARGET_DATABASE_URL" -v ON_ERROR_STOP=1 -f database/044_independent_supervisor_grades.sql`.
 
 The grade roster now comes from all employees whose ForeignWorkerProfile.WorkerType is myanmar, regardless of training assignments. The training roster only returns Myanmar learners and remains limited to the signed-in Trainer's own assignments (managers can select a Trainer). Grade rounds no longer require the employee to be in a training date range. No fake training assignments are created. Run tests/trainer-access.test.cjs with DOCFLOW_TRAINER_TEST=1 for regression coverage; all test records are removed.
+
+## 046 - Initial probation criteria
+
+See `046_probation_criteria.sql`. Populates probation criteria from annual topics only when the probation category is empty; existing admin configuration is preserved. Local applied and API saves verified. Dev170 and Production are not updated. The accompanying `scripts/refresh-realistic-development-data.cjs` is exclusively for disposable Local development data; do not run it during deployment. See `scripts/REALISTIC-DEVELOPMENT-DATA.md` for backup and verification details.
+
+047_monthly_attendance_days.sql: run before deploying the monthly attendance import columns. Existing rows remain NULL until reimported. Apply on Local, Dev170 and Production separately.
+
+048_memo_topic_kinds.sql: apply before deploying split MEMO topics. Retains legacy topic IDs, MEMO records and saved assessment snapshots; copies names and scores to independent positive/negative topics. Run with psql -v ON_ERROR_STOP=1 -f database/048_memo_topic_kinds.sql on each target database.
+
+049_warning_options.sql: seed editable warning rules/document types from existing values. Run psql -v ON_ERROR_STOP=1 -f database/049_warning_options.sql before API deployment on each target database; existing WarningJson/PDF snapshots remain unchanged.
+
+050_ceo_role.sql: เพิ่มบทบาท CEO ซึ่งมีสิทธิ์ Admin ร่วมด้วย รันด้วย psql -v ON_ERROR_STOP=1 -f database/050_ceo_role.sql ก่อนใช้สิทธิ์ใหม่บน Dev170/Production. ผู้ใช้ทั่วไปเข้าถึงเฉพาะข้อมูลส่วนตัวและ API personal-history ที่กรองด้วยบัญชีเข้าสู่ระบบ.
+
+051_user_screen_access.sql: สิทธิ์รายหน้าจอเพิ่มเติมจากบทบาทเดิม (read/write) พร้อม Version และประวัติแก้ไข รัน psql -v ON_ERROR_STOP=1 -f database/051_user_screen_access.sql ก่อนเริ่ม API.

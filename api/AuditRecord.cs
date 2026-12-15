@@ -15,6 +15,8 @@ public class AuditRecord {
 public partial class DocflowDb {
     // Never copy passwords, tokens, security stamps or binary files to history.
     private static readonly Dictionary<Type, string[]> AuditFields = new() {
+        [typeof(UserScreenAccess)] = ["GrantsJson","Version"],
+        [typeof(WarningOption)] = ["Kind","Code","Name","Description","ScoreKind","Version"],
         [typeof(SupervisorGradeScale)] = ["A","B","C","D","Version"],
         [typeof(TrainingAssessment)] = ["NotesThai","NotesTranslatedSource","NotesTranslatedAt","NotesTranslatedBy","GradeSummaryJson","GradeCriteriaJson","GradeItemsJson","CriteriaJson","TopicScoresJson","AssignmentId","Period","Scores","ExamPercent","Notes","RecordedBy","Grade","GradeEmployeeId","GradeDate","GradeNotes","GradeRecordedBy","TrainerSavedAt","GradeSavedAt"],
         [typeof(AssessmentMaster)] = ["RulesJson","Version","Configured"],

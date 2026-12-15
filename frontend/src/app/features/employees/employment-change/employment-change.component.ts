@@ -1,10 +1,11 @@
+import {SearchAutocompleteDirective} from '../../../shared/autocomplete/search-autocomplete.directive';
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../../../core/services/api.service';
 import { Employee } from '../../../core/models/employee.model';
-@Component({standalone:true,imports:[CommonModule,ReactiveFormsModule,RouterLink],templateUrl:'./employment-change.component.html'})
+@Component({standalone:true,imports:[SearchAutocompleteDirective,CommonModule,ReactiveFormsModule,RouterLink],templateUrl:'./employment-change.component.html'})
 export class EmploymentChangeComponent {
  api=inject(Api);cd=inject(ChangeDetectorRef);route=inject(ActivatedRoute);router=inject(Router);fb=inject(FormBuilder);
  employee:Employee|null=null;departments:{name:string}[]=[];busy=false;loading=true;error='';

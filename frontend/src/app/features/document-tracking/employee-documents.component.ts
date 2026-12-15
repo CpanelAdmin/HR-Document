@@ -1,5 +1,6 @@
+import {SearchAutocompleteDirective} from '../../shared/autocomplete/search-autocomplete.directive';
 import {Component,Input,inject} from '@angular/core';import {CommonModule} from '@angular/common';import {FormsModule} from '@angular/forms';import {RouterLink} from '@angular/router';import {TrackingService} from './tracking.service';
-@Component({selector:'app-employee-documents',standalone:true,imports:[CommonModule,FormsModule,RouterLink],templateUrl:'./employee-documents.component.html'})
+@Component({selector:'app-employee-documents',standalone:true,imports:[SearchAutocompleteDirective,CommonModule,FormsModule,RouterLink],templateUrl:'./employee-documents.component.html'})
 export class EmployeeDocumentsComponent {
  constructor(){void this.tracking.refresh();}
  @Input({required:true}) employeeKey='';tracking=inject(TrackingService);status='all';category='';

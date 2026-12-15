@@ -13,7 +13,7 @@ export class HeaderComponent {
     get backDisabled(){const action=this.pageBack.action();return action?action.disabled():!this.backRoute;}
     @Input() user: Employee | null = null;
     mobileGroup='';
- get canManageEmployees(){return this.user?.roles.some(r=>['Admin','HR','EmployeeManager'].includes(r))??false;}
+ get canManageEmployees(){return this.api.canManageEmployees;}
  toggleGroup(group:string){this.open=false;this.mobileGroup=this.mobileGroup===group?'':group;}
  closeNavigation(event:MouseEvent){if((event.target as HTMLElement).closest('a'))this.mobileGroup='';}
     @Output() logout = new EventEmitter<void>();

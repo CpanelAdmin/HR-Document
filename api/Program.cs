@@ -53,13 +53,15 @@ app.MapAccessEndpoints();
 app.MapReportEndpoints();
 app.MapMemos();
 app.MapLateness();
+app.MapWarningOptions();app.MapPersonalHistory();
 app.MapEmployeeAssessments();app.MapProbationStatus();app.MapTranslations();
 app.MapAssessmentCriteria();
-app.UseRateLimiter(); app.UseAuthentication(); app.UseAuthorization();
+app.MapScreenAccess();
+app.UseRateLimiter(); app.UseAuthentication(); app.Use(ScreenAccess.Apply); app.UseAuthorization();
 using (var scope = app.Services.CreateScope()) {
     var db = scope.ServiceProvider.GetRequiredService<DocflowDb>(); await db.Database.EnsureCreatedAsync();
     var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    foreach (var role in new[] { "Employee", "Admin", "HR", "EmployeeManager" }) if (!await roles.RoleExistsAsync(role)) await roles.CreateAsync(new(role));
+    foreach (var role in new[] { "Employee", "Admin", "HR", "EmployeeManager", "CEO" }) if (!await roles.RoleExistsAsync(role)) await roles.CreateAsync(new(role));
     if (!await db.Departments.AnyAsync()) { foreach (var name in new[] { "งานบุคคล", "เทคโนโลยีสารสนเทศ", "งานการเงิน", "งานธุรการ" }) db.Departments.Add(new() { Name = name }); await db.SaveChangesAsync(); }
     var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>(); var email = builder.Configuration["BootstrapAdmin:Email"]; var password = builder.Configuration["BootstrapAdmin:Password"];
     if (!string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(password) && await users.FindByEmailAsync(email) == null) { var admin = new AppUser { UserName = "ADMIN-001", Email = email, FullName = "ผู้ดูแลระบบ", EmployeeCode = "ADMIN-001" }; var result = await users.CreateAsync(admin, password); if (!result.Succeeded) throw new InvalidOperationException("Administrator password validation failed"); await users.AddToRoleAsync(admin, "Admin"); }
@@ -127,7 +129,7 @@ app.MapTrainers();
 app.MapTrainingAssessments();
 app.MapAssessmentTopicAdmin();app.MapSupervisorGradeScale();
 app.MapDocumentCatalog();
-app.MapGet("/api/employees", async (DocflowDb db) => (await db.Users.OrderBy(u => u.FullName).ToListAsync()).Select(u => Profile(u, []))).RequireAuthorization("ManageEmployees");
+app.MapGet("/api/employees", async (DocflowDb db,HttpContext context) => (await db.Users.OrderBy(u => u.FullName).ToListAsync()).Select(u => context.Items.ContainsKey("ScreenLookupOnly") ? (object)new {id=u.Id,employeeId=u.EmployeeCode,name=u.FullName,department=u.Department,position=u.Position,fullNameMy=u.FullNameMy,fullNameEnglish=u.FullNameEnglish,nationality=u.Nationality,probationStatusId=u.ProbationStatusId,roles=Array.Empty<string>()} : Profile(u, []))).RequireAuthorization("ManageEmployees");
 app.MapPut("/api/employees/{id}", async (string id, EmployeeInput input, ClaimsPrincipal principal, UserManager<AppUser> users, DocflowDb db) => {
     if (!CanManageEmployees(principal) && principal.FindFirstValue(ClaimTypes.NameIdentifier) != id) return Results.Forbid();
     var errors = Validate(input); if (errors.Count > 0) return Results.BadRequest(new { message = string.Join(" · ", errors) });
@@ -135,19 +137,28 @@ app.MapPut("/api/employees/{id}", async (string id, EmployeeInput input, ClaimsP
     await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtext({id}))");
     var user = await db.Users.FromSqlInterpolated($"SELECT * FROM \"AspNetUsers\" WHERE \"Id\" = {id} FOR UPDATE").SingleOrDefaultAsync(); if (user == null) return Results.NotFound();
     if (input.Department != user.Department && input.Department != "" && !await db.Departments.AnyAsync(d => d.Name == input.Department)) return Results.BadRequest(new { message = "ไม่พบแผนก" });
-    if (user.Department != input.Department.Trim()) return Results.BadRequest(new { message = "กรุณาใช้ฟอร์มเปลี่ยนข้อมูลการทำงานเพื่อเก็บประวัติ" });
-    if(user.Position!=input.Position.Trim()){
+    var newSalary=input.UpdateSalary?input.Salary:user.Salary;
+    if(input.UpdateSalary){
       if(!CanManageEmployees(principal))return Results.Forbid();
-      if(!await db.Set<ForeignWorkerProfile>().AnyAsync(p=>p.EmployeeId==id&&p.WorkerType!="thai"))return Results.BadRequest(new{message="กรุณาใช้ฟอร์มเปลี่ยนข้อมูลการทำงานเพื่อเก็บประวัติ"});
-      if(input.ExpectedEmploymentVersion!=user.EmploymentVersion)return Results.Conflict(new{message="ข้อมูลตำแหน่งถูกแก้ไขแล้ว กรุณาโหลดใหม่"});
-      var positions=ForeignWorkerEndpoints.ParsePositions(input.Position);if(positions.Length==0||positions.Length>10)return Results.BadRequest(new{message="กรุณาเลือกตำแหน่ง 1–10 รายการ"});
-      input.Position=string.Join(" · ",positions);
+      if(newSalary is decimal amount&&(amount<0||amount>999999999.99m||decimal.Round(amount,2)!=amount))return Results.BadRequest(new{message="เงินเดือนต้องเป็นจำนวนตั้งแต่ 0 และทศนิยมไม่เกิน 2 ตำแหน่ง"});
+      if(user.Salary!=null&&newSalary==null)return Results.BadRequest(new{message="กรุณาระบุเงินเดือน"});
+    }
+    input.Department=input.Department.Trim();input.Position=input.Position.Trim();
+    if(user.Department!=input.Department||user.Position!=input.Position||user.Salary!=newSalary){
+      if(!CanManageEmployees(principal))return Results.Forbid();
+      if(input.ExpectedEmploymentVersion!=user.EmploymentVersion)return Results.Conflict(new{message="ข้อมูลการทำงานเปลี่ยนแล้ว กรุณาโหลดใหม่"});
+      if(user.Department!=input.Department&&string.IsNullOrWhiteSpace(input.Department))return Results.BadRequest(new{message="กรุณาเลือกแผนก"});
+      if(user.Position!=input.Position&&string.IsNullOrWhiteSpace(input.Position))return Results.BadRequest(new{message="กรุณาระบุตำแหน่ง"});
+      if(user.Position!=input.Position&&await db.Set<ForeignWorkerProfile>().AnyAsync(p=>p.EmployeeId==id&&p.WorkerType!="thai")){
+        var positions=ForeignWorkerEndpoints.ParsePositions(input.Position);if(positions.Length==0||positions.Length>10)return Results.BadRequest(new{message="กรุณาเลือกตำแหน่ง 1–10 รายการ"});input.Position=string.Join(" · ",positions);
+      }
       var recorder=await db.Users.FirstAsync(u=>u.Id==principal.FindFirstValue(ClaimTypes.NameIdentifier));
-      db.EmploymentChanges.Add(new(){EmployeeId=user.Id,EmployeeCode=user.EmployeeCode,EmployeeName=user.FullName,OldDepartment=user.Department,NewDepartment=user.Department,OldPosition=user.Position,NewPosition=input.Position,OldSalary=user.Salary,NewSalary=user.Salary,EffectiveDate=DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)),Reason="ปรับตำแหน่งแรงงานต่างด้าว",RecordedAt=DateTime.UtcNow,RecordedById=recorder.Id,RecordedByCode=recorder.EmployeeCode,RecordedByName=recorder.FullName});user.EmploymentVersion++;
+      db.EmploymentChanges.Add(new(){EmployeeId=user.Id,EmployeeCode=user.EmployeeCode,EmployeeName=user.FullName,OldDepartment=user.Department,NewDepartment=input.Department,OldPosition=user.Position,NewPosition=input.Position,OldSalary=user.Salary,NewSalary=newSalary,EffectiveDate=DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)),Reason="เปลี่ยนข้อมูลการทำงานจากข้อมูลพนักงาน",RecordedAt=DateTime.UtcNow,RecordedById=recorder.Id,RecordedByCode=recorder.EmployeeCode,RecordedByName=recorder.FullName});user.EmploymentVersion++;
     }
     if(input.SocialSecurityStatus != null && input.SocialSecurityStatus != user.SocialSecurityStatus && !CanManageEmployees(principal)) return Results.Forbid();
     if(input.ResignationCompliance != null && input.ResignationCompliance != user.ResignationCompliance && !CanManageEmployees(principal)) return Results.Forbid();
     if(input.ResignationDate != null && input.ResignationDate != user.ResignationDate && !CanManageEmployees(principal)) return Results.Forbid();
+    user.Salary=newSalary;
     Apply(user, input); var updated = await users.UpdateAsync(user); if (!updated.Succeeded) return Results.Conflict(new { message = "บันทึกไม่สำเร็จ กรุณาโหลดข้อมูลใหม่" }); await employeeTransaction.CommitAsync(); return Results.Ok(Profile(user, await users.GetRolesAsync(user)));
 }).RequireAuthorization();
 app.MapGet("/api/templates", async (DocflowDb db, ClaimsPrincipal principal) => await db.Templates.Where(t => (principal.IsInRole("Admin") || t.AvailableToEmployees) && (t.ChangeType == "general" || principal.IsInRole("Admin") || principal.IsInRole("HR") || principal.IsInRole("EmployeeManager"))).Select(t => new { t.Id, t.Title, t.Department, t.Category, t.Kind, t.Mappings, t.ChangeType, t.AvailableToEmployees }).ToListAsync()).RequireAuthorization();
@@ -192,6 +203,7 @@ public partial class DocflowDb(DbContextOptions<DocflowDb> options, IHttpContext
         model.Entity<ProbationStatus>();
         model.Entity<AppUser>().HasOne<ProbationStatus>().WithMany().HasForeignKey(x=>x.ProbationStatusId).OnDelete(DeleteBehavior.Restrict);
         model.Entity<EmployeeAssessment>().HasIndex(x=>new{x.EmployeeId,x.AssessmentType,x.StartDate,x.EndDate}).IsUnique();
+        model.Entity<WarningOption>();model.Entity<UserScreenAccess>();
         model.Entity<MonthlyLatenessImport>();
         model.Entity<MonthlyLateness>().HasOne<AppUser>().WithMany().HasForeignKey(x=>x.EmployeeId).OnDelete(DeleteBehavior.Restrict);
         model.Entity<MonthlyLateness>().HasOne<MonthlyLatenessImport>().WithMany().HasForeignKey(x=>x.Month).OnDelete(DeleteBehavior.Restrict);
@@ -238,6 +250,8 @@ public partial class DocflowDb(DbContextOptions<DocflowDb> options, IHttpContext
 }
 public partial class EmployeeInput : IValidatableObject {
     public int? ExpectedEmploymentVersion { get; set; }
+    public decimal? Salary { get; set; }
+    public bool UpdateSalary { get; set; }
     [StringLength(160)] public string Name { get; set; } = "";
     [StringLength(80)] public string Nick { get; set; } = "";
     [StringLength(100)] public string Department { get; set; } = "";
